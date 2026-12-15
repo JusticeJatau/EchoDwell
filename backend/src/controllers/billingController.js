@@ -73,7 +73,7 @@ export const initializePayment = asyncHandler(async (req, res) => {
 export const getBillingDetails = asyncHandler(async (req, res) => {
   const organization = await Organization.findById(
     req.user.organization,
-  ).select("name type verificationStatus subscription");
+  ).select("name type verificationStatus subscription documents");
   if (!organization) throw new ApiError(404, "Organization not found");
   const settings = await PlatformSetting.findOneAndUpdate(
     { key: "main" },
