@@ -184,6 +184,9 @@ export default function DashboardPage() {
                           <span className={`status status-${property.listingStatus}`}>{property.listingStatus?.replaceAll("_", " ")}</span>
                           <strong>{money(property.units?.[0]?.rentAmount)}</strong>
                           <small>Starting rent</small>
+                          {property.listingStatus !== "hidden" && (
+                            <Link className="edit-property-link" to={`/dashboard/properties/${property._id}/edit`}>Edit property</Link>
+                          )}
                           {["draft", "rejected"].includes(property.listingStatus) && (
                             <button
                               className="submit-review-button"
