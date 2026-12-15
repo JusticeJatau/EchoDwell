@@ -4,25 +4,14 @@ import bcrypt from "bcryptjs";
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     phone: { type: String, trim: true },
     password: { type: String, required: true, minlength: 8, select: false },
+    emailVerified: { type: Boolean, default: true },
+    emailVerifiedAt: Date,
     role: {
       type: String,
-      enum: [
-        "seeker",
-        "owner",
-        "agent",
-        "agency_admin",
-        "agency_agent",
-        "platform_admin",
-      ],
+      enum: ["seeker", "owner", "agent", "agency_admin", "agency_agent", "platform_admin"],
       default: "seeker",
     },
     avatar: String,
@@ -44,10 +33,8 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.pre("save", async function () {
-  if (this.isModified("password"))
-    this.password = await bcrypt.hash(this.password, 12);
+  if (this.isModified("password")) this.password = await bcrypt.hash(this.password, 12);
 });
-
 userSchema.methods.comparePassword = function (password) {
   return bcrypt.compare(password, this.password);
 };
@@ -56,6 +43,7 @@ userSchema.methods.toSafeObject = function () {
     id: this._id,
     name: this.name,
     email: this.email,
+    emailVerified: this.emailVerified,
     phone: this.phone,
     role: this.role,
     avatar: this.avatar,
