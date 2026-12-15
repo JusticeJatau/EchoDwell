@@ -16,6 +16,8 @@ import conversationRoutes from "./routes/conversationRoutes.js";
 import inspectionRoutes from "./routes/inspectionRoutes.js";
 import mediaRoutes from "./routes/mediaRoutes.js";
 import savedPropertyRoutes from "./routes/savedPropertyRoutes.js";
+import { signedMedia } from "./middleware/signedMedia.js";
+import { redisCache } from "./middleware/redisCache.js";
 import { webhook } from "./controllers/billingController.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 
@@ -66,7 +68,7 @@ app.get("/api/health", (_req, res) =>
   res.json({ status: "ok", name: "EchoDwell API" }),
 );
 app.use("/api/auth", authRoutes);
-app.use("/api/properties", propertyRoutes);
+app.use("/api/properties", redisCache("properties", 90), signedMedia, propertyRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/agents", agentRoutes);
