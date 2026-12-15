@@ -2,6 +2,9 @@ import "dotenv/config";
 import http from "node:http";
 import mongoose from "mongoose";
 import { Server } from "socket.io";
+import jwt from "jsonwebtoken";
+import User from "./models/User.js";
+import Conversation from "./models/Conversation.js";
 import app from "./app.js";
 import { connectDB } from "./config/db.js";
 import { enforceSubscriptionAccess } from "./services/subscriptionService.js";
@@ -25,11 +28,32 @@ const io = new Server(server, {
     credentials: true,
   },
 });
+io.use(async (socket, next) => {
+  try {
+    const cookieHeader = socket.handshake.headers.cookie || "";
+    const cookieToken = cookieHeader.match(/(?:^|;\\s*)echodwell_token=([^;]+)/)?.[1];
+    const token = socket.handshake.auth?.token || (cookieToken && decodeURIComponent(cookieToken));
+    if (!token) return next(new Error("Authentication required"));
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.userId);
+    if (!user || user.status === "suspended")
+      return next(new Error("Your session is unavailable"));
+    socket.data.userId = user._id.toString();
+    next();
+  } catch {
+    next(new Error("Authentication required"));
+  }
+});
+
 io.on("connection", (socket) => {
-  socket.on("conversation:join", (id) => socket.join(`conversation:${id}`));
-  socket.on("message:sent", ({ conversationId, message }) =>
-    io.to(`conversation:${conversationId}`).emit("message:new", message),
-  );
+  socket.on("conversation:join", async (id) => {
+    if (!mongoose.isValidObjectId(id)) return;
+    const participant = await Conversation.exists({
+      _id: id,
+      participants: socket.data.userId,
+    });
+    if (participant) socket.join(`conversation:${id}`);
+  });
 });
 server.listen(port, "0.0.0.0", () =>
   console.log(`EchoDwell API running on http://0.0.0.0:${port}`),
