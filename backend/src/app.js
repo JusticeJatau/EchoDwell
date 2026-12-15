@@ -14,6 +14,7 @@ import adminRoutes from "./routes/adminRoutes.js";
 import agentRoutes from "./routes/agentRoutes.js";
 import conversationRoutes from "./routes/conversationRoutes.js";
 import inspectionRoutes from "./routes/inspectionRoutes.js";
+import mediaRoutes from "./routes/mediaRoutes.js";
 import { webhook } from "./controllers/billingController.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 
@@ -48,7 +49,7 @@ app.post(
     webhook(req, res, next);
   },
 );
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "8mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
@@ -70,6 +71,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/agents", agentRoutes);
 app.use("/api/conversations", conversationRoutes);
 app.use("/api/inspections", inspectionRoutes);
+app.use("/api/media", mediaRoutes);
 
 if (fs.existsSync(frontendDist)) {
   app.use(express.static(frontendDist));
