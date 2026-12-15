@@ -30,7 +30,12 @@ export default function Layout() {
               >
                 Dashboard
               </NavLink>
-              {user.role !== "platform_admin" && <NavLink to="/messages">Messages</NavLink>}
+              {user.role !== "platform_admin" && (
+                <>
+                  <NavLink to="/messages">Messages</NavLink>
+                  <NavLink to="/inspections">Inspections</NavLink>
+                </>
+              )}
             </>
           )}
           {user ? (
