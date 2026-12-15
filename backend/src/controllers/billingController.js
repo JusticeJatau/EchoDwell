@@ -128,10 +128,19 @@ export async function completePayment(reference, paystackData) {
 }
 
 export const verifyPayment = asyncHandler(async (req, res) => {
+  const reference = req.params.reference;
+  const existingPayment = await Payment.findOne({
+    reference,
+    user: req.user._id,
+  });
+  if (!existingPayment) throw new ApiError(404, "Payment reference not found");
+
   const data = await paystack(
-    `/transaction/verify/${encodeURIComponent(req.params.reference)}`,
+    `/transaction/verify/${encodeURIComponent(reference)}`,
   );
-  const payment = await completePayment(req.params.reference, data);
+  if (data.reference !== reference)
+    throw new ApiError(400, "Payment reference does not match");
+  const payment = await completePayment(reference, data);
   res.json({ payment, message: "Payment verified" });
 });
 
@@ -142,7 +151,7 @@ export const webhook = asyncHandler(async (req, res) => {
     .digest("hex");
   if (signature !== req.headers["x-paystack-signature"])
     throw new ApiError(401, "Invalid webhook signature");
-  res.sendStatus(200);
   if (req.body.event === "charge.success")
     await completePayment(req.body.data.reference, req.body.data);
+  res.sendStatus(200);
 });
