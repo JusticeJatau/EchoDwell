@@ -165,6 +165,7 @@ export const createProperty = asyncHandler(async (req, res) => {
     media,
     units,
   } = req.body;
+  validateMediaKeys(media, req.user._id.toString());
   const property = await Property.create({
     title,
     description,
@@ -201,6 +202,7 @@ export const updateProperty = asyncHandler(async (req, res) => {
     "units",
   ];
   const updates = {};
+  if (Object.hasOwn(req.body, "media")) validateMediaKeys(req.body.media, property.owner.toString());
   for (const field of allowedFields) {
     if (Object.hasOwn(req.body, field)) updates[field] = req.body[field];
   }
