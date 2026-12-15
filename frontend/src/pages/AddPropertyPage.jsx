@@ -117,7 +117,7 @@ export default function AddPropertyPage() {
         media: [{
           type: "image",
           url: finalImageUrl,
-          ...(uploadedImage?.publicId && { publicId: uploadedImage.publicId }),
+          ...(uploadedImage?.key && { key: uploadedImage.key }),
         }],
         units: form.units.map((unit) => ({
           ...unit,
