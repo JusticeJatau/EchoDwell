@@ -27,9 +27,23 @@ export default function SavePropertyButton({ propertyId }) {
       if (saved) {
         await api.delete(`/saved-properties/${propertyId}`);
         setSaved(false);
+        useAuthStore.setState((state) => ({
+          user: {
+            ...state.user,
+            savedProperties: (state.user?.savedProperties || []).filter(
+              (id) => String(id) !== String(propertyId),
+            ),
+          },
+        }));
       } else {
         await api.post(`/saved-properties/${propertyId}`);
         setSaved(true);
+        useAuthStore.setState((state) => ({
+          user: {
+            ...state.user,
+            savedProperties: [...(state.user?.savedProperties || []), propertyId],
+          },
+        }));
       }
     } catch (err) {
       setError(err.message);
