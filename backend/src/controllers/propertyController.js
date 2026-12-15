@@ -180,18 +180,25 @@ export const updateProperty = asyncHandler(async (req, res) => {
   if (!property) throw new ApiError(404, "Property not found");
   if (!(await canManage(req.user, property, "editProperty")))
     throw new ApiError(403, "You are not authorized to edit this property");
-  const protectedFields = [
-    "owner",
-    "organization",
-    "listingStatus",
-    "views",
-    "slug",
-    "manager",
-    "managementType",
-    "hiddenByBilling",
+
+  const allowedFields = [
+    "title",
+    "description",
+    "propertyType",
+    "location",
+    "amenities",
+    "utilities",
+    "media",
+    "units",
   ];
-  protectedFields.forEach((field) => delete req.body[field]);
-  Object.assign(property, req.body);
+  const updates = {};
+  for (const field of allowedFields) {
+    if (Object.hasOwn(req.body, field)) updates[field] = req.body[field];
+  }
+  const needsReview = Object.keys(updates).length > 0;
+  Object.assign(property, updates);
+  if (property.listingStatus === "published" && needsReview)
+    property.listingStatus = "pending_review";
   await property.save();
   res.json({ property });
 });
