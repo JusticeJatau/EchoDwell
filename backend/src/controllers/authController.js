@@ -43,6 +43,7 @@ export const login = asyncHandler(async (req, res) => {
 export const adminLogin = asyncHandler(async (req, res) => {
   const user = await User.findOne({ email: req.body.email?.trim().toLowerCase(), role: "platform_admin" }).select("+password");
   if (!user || !(await user.comparePassword(req.body.password))) throw new ApiError(401, "Invalid administrator credentials");
+  if (user.status === "suspended") throw new ApiError(403, "This administrator account is suspended");
   if (!user.emailVerified) throw new ApiError(403, "Verify the administrator email before signing in");
   user.lastLoginAt = new Date();
   await user.save();
