@@ -73,13 +73,19 @@ export default function InspectionsPage() {
                       <button className="danger" onClick={() => update(item, "cancelled")}><X /> Decline</button>
                     </>
                   )}
-                  {manager && item.status === "confirmed" && (
-                    <button onClick={() => update(item, "completed")}><Check /> Mark complete</button>
+                  {manager && item.status === "counter_proposed" && String(item.proposedBy) !== String(user?._id || user?.id) && (
+                    <button onClick={() => update(item, "confirmed")}><Check /> Accept new time</button>
+                  )}
+                  {manager && item.status === "confirmed" && !item.managerConfirmedCompletion && (
+                    <button onClick={() => update(item, "completed")}><Check /> Confirm visit completed</button>
                   )}
                   {!manager && ["pending", "counter_proposed"].includes(item.status) && (
                     <button className="danger" onClick={() => update(item, "cancelled")}><X /> Cancel request</button>
                   )}
-                  {!manager && item.status === "confirmed" && (
+                  {!manager && item.status === "counter_proposed" && String(item.proposedBy) !== String(user?._id || user?.id) && (
+                    <button onClick={() => update(item, "confirmed")}><Check /> Accept new time</button>
+                  )}
+                  {!manager && item.status === "confirmed" && !item.seekerConfirmedCompletion && (
                     <button onClick={() => update(item, "completed")}><Check /> Confirm visit completed</button>
                   )}
                 </div>
