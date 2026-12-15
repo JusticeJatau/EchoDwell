@@ -16,6 +16,7 @@ import InspectionsPage from "./pages/InspectionsPage.jsx";
 import AgentsPage from "./pages/AgentsPage.jsx";
 import VerificationPage from "./pages/VerificationPage.jsx";
 import EditPropertyPage from "./pages/EditPropertyPage.jsx";
+import SavedPropertiesPage from "./pages/SavedPropertiesPage.jsx";
 import { useAuthStore } from "./store/authStore.js";
 function Protected({ roles, children }) {
   const { user, loading } = useAuthStore();
@@ -75,6 +76,7 @@ export default function App() {
         <Route path="/inspections" element={<Protected><InspectionsPage /></Protected>} />
         <Route path="/agents" element={<Protected roles={["owner", "agent", "agency_admin", "agency_agent"]}><AgentsPage /></Protected>} />
         <Route path="/verification" element={<Protected roles={["owner", "agency_admin"]}><VerificationPage /></Protected>} />
+        <Route path="/saved" element={<Protected roles={["seeker"]}><SavedPropertiesPage /></Protected>} />
         <Route
           path="/dashboard"
           element={
