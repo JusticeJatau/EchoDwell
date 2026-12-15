@@ -146,13 +146,31 @@ export const createProperty = asyncHandler(async (req, res) => {
       402,
       "Activate your account before publishing properties",
     );
+  const {
+    title,
+    description,
+    propertyType,
+    location,
+    amenities,
+    utilities,
+    media,
+    units,
+  } = req.body;
   const property = await Property.create({
-    ...req.body,
-    slug: makeSlug(req.body.title),
+    title,
+    description,
+    propertyType,
+    location,
+    amenities,
+    utilities,
+    media,
+    units,
+    slug: makeSlug(title),
     owner: req.user._id,
     organization: organization._id,
     manager: req.user._id,
     managementType: organization.type === "agency" ? "agency" : "owner",
+    listingStatus: "draft",
   });
   res.status(201).json({ property });
 });
@@ -168,6 +186,9 @@ export const updateProperty = asyncHandler(async (req, res) => {
     "listingStatus",
     "views",
     "slug",
+    "manager",
+    "managementType",
+    "hiddenByBilling",
   ];
   protectedFields.forEach((field) => delete req.body[field]);
   Object.assign(property, req.body);
