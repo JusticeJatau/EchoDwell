@@ -7,7 +7,8 @@ export default function VerifyEmailPage() {
   const [status, setStatus] = useState(params.get("token") ? "verifying" : "sent");
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
-  const [sending, setSending] = useState(false);\n  const verificationStarted = useRef(false);
+  const [sending, setSending] = useState(false);
+  const verificationStarted = useRef(false);
   const resend = async (event) => {
     event.preventDefault();
     setSending(true);
