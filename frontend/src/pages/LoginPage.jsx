@@ -51,6 +51,7 @@ export default function LoginPage() {
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
         </label>
+        <p><Link to="/forgot-password">Forgot your password?</Link></p>
         <button disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         <p>
           New to EchoDwell? <Link to="/register">Create an account</Link>
