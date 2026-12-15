@@ -31,7 +31,7 @@ const io = new Server(server, {
 io.use(async (socket, next) => {
   try {
     const cookieHeader = socket.handshake.headers.cookie || "";
-    const cookieToken = cookieHeader.match(/(?:^|;\\s*)echodwell_token=([^;]+)/)?.[1];
+    const cookieToken = cookieHeader.match(/(?:^|;\s*)echodwell_token=([^;]+)/)?.[1];
     const token = socket.handshake.auth?.token || (cookieToken && decodeURIComponent(cookieToken));
     if (!token) return next(new Error("Authentication required"));
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
