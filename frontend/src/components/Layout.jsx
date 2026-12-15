@@ -56,7 +56,7 @@ export default function Layout() {
       </main>
       <footer>
         <Logo />
-        <p>Trusted rental discovery and property management by Echo8V.</p>
+        <p>Rental listings and property management.</p>
         <span>© {new Date().getFullYear()} EchoDwell</span>
       </footer>
     </div>
