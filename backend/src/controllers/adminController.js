@@ -118,3 +118,74 @@ export const listPendingProperties = asyncHandler(async (_req, res) => {
   }).populate("owner", "name email");
   res.json({ properties });
 });
+
+
+export const listUsers = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+  const filter = {};
+  if (req.query.role) filter.role = req.query.role;
+  if (req.query.status) filter.status = req.query.status;
+  if (req.query.search?.trim()) {
+    const search = req.query.search.trim();
+    filter.$or = [
+      { name: { $regex: search, $options: "i" } },
+      { email: { $regex: search, $options: "i" } },
+      { phone: { $regex: search, $options: "i" } },
+    ];
+  }
+  const [users, total] = await Promise.all([
+    User.find(filter)
+      .select("name email phone role status verificationStatus organization createdAt lastLoginAt")
+      .populate("organization", "name type")
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+    User.countDocuments(filter),
+  ]);
+  res.json({ users, total, page, pages: Math.ceil(total / limit) });
+});
+
+export const updateUserStatus = asyncHandler(async (req, res) => {
+  const allowed = ["active", "restricted", "suspended"];
+  if (!allowed.includes(req.body.status))
+    throw new ApiError(400, "Choose a valid account status");
+  const user = await User.findById(req.params.id);
+  if (!user) throw new ApiError(404, "User not found");
+  if (user.role === "platform_admin" || user._id.equals(req.user._id))
+    throw new ApiError(403, "You cannot change this administrator account");
+  user.status = req.body.status;
+  await user.save();
+  await log(req, `user.${user.status}`, "User", user._id, {
+    reason: req.body.reason || "",
+  });
+  res.json({ user: user.toSafeObject() });
+});
+
+export const listPayments = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 25));
+  const filter = {};
+  if (["pending", "successful", "failed"].includes(req.query.status))
+    filter.status = req.query.status;
+  const [payments, total] = await Promise.all([
+    Payment.find(filter)
+      .select("-paystackData")
+      .populate("user", "name email")
+      .populate("organization", "name type")
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Payment.countDocuments(filter),
+  ]);
+  res.json({ payments, total, page, pages: Math.ceil(total / limit) });
+});
+
+export const listAuditLogs = asyncHandler(async (req, res) => {
+  const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+  const logs = await AuditLog.find()
+    .populate("actor", "name email")
+    .sort({ createdAt: -1 })
+    .limit(limit);
+  res.json({ logs });
+});
