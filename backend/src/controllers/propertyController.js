@@ -3,6 +3,14 @@ import Organization from "../models/Organization.js";
 import Authorization from "../models/Authorization.js";
 import { ApiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { cacheDeleteByPrefix } from "../services/redisService.js";
+
+const clearPropertyCache = async () => {
+  await Promise.all([
+    cacheDeleteByPrefix("http:properties:"),
+    cacheDeleteByPrefix("http:property-detail:"),
+  ]);
+};
 
 const validateMediaKeys = (media, userId) => {
   if (!Array.isArray(media)) throw new ApiError(400, "Property images must be uploaded first");
@@ -124,6 +132,7 @@ export const getProperty = asyncHandler(async (req, res) => {
   if (!property) throw new ApiError(404, "Property not found");
   property.views += 1;
   await property.save();
+  await clearPropertyCache();
   res.json({ property });
 });
 
@@ -182,6 +191,7 @@ export const createProperty = asyncHandler(async (req, res) => {
     managementType: organization.type === "agency" ? "agency" : "owner",
     listingStatus: "draft",
   });
+  await clearPropertyCache();
   res.status(201).json({ property });
 });
 
@@ -233,6 +243,7 @@ export const submitProperty = asyncHandler(async (req, res) => {
     );
   property.listingStatus = "pending_review";
   await property.save();
+  await clearPropertyCache();
   res.json({ property, message: "Property submitted for review" });
 });
 
@@ -246,6 +257,7 @@ export const archiveProperty = asyncHandler(async (req, res) => {
     throw new ApiError(409, "This property is already archived");
   property.listingStatus = "hidden";
   await property.save();
+  await clearPropertyCache();
   res.json({ property, message: "Property archived" });
 });
 
