@@ -68,7 +68,7 @@ app.get("/api/health", (_req, res) =>
   res.json({ status: "ok", name: "EchoDwell API" }),
 );
 app.use("/api/auth", authRoutes);
-app.use("/api/properties", redisCache("properties", 90), signedMedia, propertyRoutes);
+app.use("/api/properties", signedMedia, propertyRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/agents", agentRoutes);
