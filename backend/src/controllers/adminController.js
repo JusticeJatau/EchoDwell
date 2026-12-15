@@ -87,9 +87,16 @@ export const reviewOrganization = asyncHandler(async (req, res) => {
 });
 
 export const reviewProperty = asyncHandler(async (req, res) => {
-  const property = await Property.findById(req.params.id);
+  const property = await Property.findById(req.params.id).populate("organization");
   if (!property) throw new ApiError(404, "Property not found");
   const approved = req.body.decision === "approve";
+  if (approved && property.organization?.verificationStatus !== "approved")
+    throw new ApiError(409, "The property owner's account must be verified first");
+  if (
+    approved &&
+    !["active", "grace_period"].includes(property.organization?.subscription?.status)
+  )
+    throw new ApiError(409, "The property owner's membership must be active before approval");
   property.listingStatus = approved ? "published" : "rejected";
   property.rejectionReason = approved ? undefined : req.body.reason;
   property.lastConfirmedAvailableAt = approved
