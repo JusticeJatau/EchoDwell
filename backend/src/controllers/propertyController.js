@@ -4,7 +4,7 @@ import Authorization from "../models/Authorization.js";
 import { ApiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
-const makeSlug = (title) =>
+const validateMediaKeys = (media, userId) => {\n  if (!Array.isArray(media)) throw new ApiError(400, "Property images must be uploaded first");\n  for (const item of media) {\n    if (item.type === "image" && (!item.key || !item.key.startsWith(`properties/${userId}/`))) {\n      throw new ApiError(400, "Upload property images through EchoDwell before saving");\n    }\n  }\n};\n\nconst makeSlug = (title) =>
   `${title
     .toLowerCase()
     .trim()
