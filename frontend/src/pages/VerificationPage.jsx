@@ -19,7 +19,7 @@ export default function VerificationPage() {
   const upload = async (event) => {
     event.preventDefault();
     if (!file) return setError("Choose a document first.");
-    if (file.size > 10 * 1024 * 1024) return setError("Document must be 10 MB or smaller.");
+    if (file.size > 5 * 1024 * 1024) return setError("Document must be 5 MB or smaller.");
     setUploading(true);
     setError("");
     setMessage("");
@@ -72,7 +72,7 @@ export default function VerificationPage() {
 
       <div className="verification-panel">
         <h2>Documents</h2>
-        <p>Accepted formats: PDF, JPG and PNG. Maximum file size: 10 MB.</p>
+        <p>Accepted formats: PDF, JPG and PNG. Maximum file size: 5 MB.</p>
         <form onSubmit={upload}>
           <label className="verification-file">
             <Upload />
