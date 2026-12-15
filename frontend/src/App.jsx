@@ -11,6 +11,7 @@ import AdminPage from "./pages/AdminPage.jsx";
 import AdminLoginPage from "./pages/AdminLoginPage.jsx";
 import ActivationPage from "./pages/ActivationPage.jsx";
 import AddPropertyPage from "./pages/AddPropertyPage.jsx";
+import MessagesPage from "./pages/MessagesPage.jsx";
 import { useAuthStore } from "./store/authStore.js";
 function Protected({ roles, children }) {
   const { user, loading } = useAuthStore();
@@ -65,6 +66,8 @@ export default function App() {
             </Protected>
           }
         />
+        <Route path="/messages" element={<Protected><MessagesPage /></Protected>} />
+        <Route path="/messages/:id" element={<Protected><MessagesPage /></Protected>} />
         <Route
           path="/dashboard"
           element={
