@@ -114,15 +114,15 @@ export default function ActivationPage() {
           <ul>
             <li>
               <CheckCircle2 />
-              Publish legitimate properties without a small listing cap
+              Create and manage your property listings
             </li>
             <li>
               <CheckCircle2 />
-              Receive chats and free inspection requests
+              Receive property enquiries and inspection requests
             </li>
             <li>
               <CheckCircle2 />
-              Keep dashboard access if payment becomes overdue
+              View your account and payment history
             </li>
           </ul>
           <button
@@ -142,7 +142,7 @@ export default function ActivationPage() {
                   : `Pay ${money(amount)} with Paystack`}
           </button>
           <small>
-            Payment is initialized and verified by the EchoDwell backend.
+            Payments are processed securely by Paystack.
           </small>
         </div>
       )}
