@@ -1,12 +1,14 @@
 import jwt from "jsonwebtoken";
 
-export const createToken = (userId) =>
-  jwt.sign({ userId }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || "7d",
-  });
+export const createToken = (user) =>
+  jwt.sign(
+    { userId: user._id, tokenVersion: user.tokenVersion || 0 },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || "7d" },
+  );
 
 export function sendAuth(res, user, statusCode = 200) {
-  const token = createToken(user._id);
+  const token = createToken(user);
   res.cookie("echodwell_token", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
