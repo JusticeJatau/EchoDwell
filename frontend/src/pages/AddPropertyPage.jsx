@@ -29,7 +29,6 @@ export default function AddPropertyPage() {
     media: [],
     units: [{ ...emptyUnit }],
   });
-  const [imageUrl, setImageUrl] = useState("");
   const [uploadedImage, setUploadedImage] = useState(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState("");
@@ -96,7 +95,6 @@ export default function AddPropertyPage() {
       });
       const { data } = await api.post("/media/property-image", { dataUrl });
       setUploadedImage(data.image);
-      setImageUrl("");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -363,25 +361,14 @@ export default function AddPropertyPage() {
             />
           </label>
           {uploadingImage && <p>Uploading image...</p>}
-          {(uploadedImage?.url || imageUrl) && (
+          {uploadedImage?.url && (
             <img
               className="property-image-preview"
-              src={uploadedImage?.url || imageUrl}
+              src={uploadedImage?.url}
               alt="Property preview"
             />
           )}
-          <label>
-            Or use an image URL
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => {
-                setImageUrl(e.target.value);
-                setUploadedImage(null);
-              }}
-              placeholder="https://..."
-            />
-          </label>
+
         </div>
         <button disabled={busy || uploadingImage}>
           <Plus />
