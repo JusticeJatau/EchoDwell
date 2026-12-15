@@ -4,6 +4,7 @@ import { cacheGet, cacheSet } from "../services/redisService.js";
 async function signMedia(value) {
   if (Array.isArray(value)) return Promise.all(value.map(signMedia));
   if (!value || typeof value !== "object") return value;
+  if (typeof value.toObject === "function") value = value.toObject();
   const result = { ...value };
   if (typeof result.key === "string" && result.key.startsWith("properties/")) {
     const cacheKey = `b2:signed:${result.key}`;
