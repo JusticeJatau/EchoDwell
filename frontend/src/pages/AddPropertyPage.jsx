@@ -30,6 +30,8 @@ export default function AddPropertyPage() {
     units: [{ ...emptyUnit }],
   });
   const [imageUrl, setImageUrl] = useState("");
+  const [uploadedImage, setUploadedImage] = useState(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
@@ -70,15 +72,53 @@ export default function AddPropertyPage() {
       () => setError("Location permission was not granted."),
       { enableHighAccuracy: true },
     );
+  const handleImageUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Choose a JPG, PNG or WebP image.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+    setUploadingImage(true);
+    setError("");
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Could not read this image."));
+        reader.readAsDataURL(file);
+      });
+      const { data } = await api.post("/media/property-image", { dataUrl });
+      setUploadedImage(data.image);
+      setImageUrl("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     setBusy(true);
     setError("");
     try {
       if (!form.units.length) throw new Error("Add at least one rentable unit.");
+      const finalImageUrl = uploadedImage?.url || imageUrl.trim();
+      if (!finalImageUrl) throw new Error("Add a property image before saving.");
       await api.post("/properties", {
         ...form,
-        media: imageUrl ? [{ type: "image", url: imageUrl }] : [],
+        media: [{
+          type: "image",
+          url: finalImageUrl,
+          ...(uploadedImage?.publicId && { publicId: uploadedImage.publicId }),
+        }],
         units: form.units.map((unit) => ({
           ...unit,
           rentAmount: Number(unit.rentAmount),
@@ -314,16 +354,36 @@ export default function AddPropertyPage() {
         <div className="form-card">
           <h2>Property image</h2>
           <label>
-            Image URL
+            Upload an image (JPG, PNG or WebP, max 5 MB)
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageUpload}
+              disabled={uploadingImage}
+            />
+          </label>
+          {uploadingImage && <p>Uploading image...</p>}
+          {(uploadedImage?.url || imageUrl) && (
+            <img
+              className="property-image-preview"
+              src={uploadedImage?.url || imageUrl}
+              alt="Property preview"
+            />
+          )}
+          <label>
+            Or use an image URL
             <input
               type="url"
               value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
+              onChange={(e) => {
+                setImageUrl(e.target.value);
+                setUploadedImage(null);
+              }}
               placeholder="https://..."
             />
           </label>
         </div>
-        <button disabled={busy}>
+        <button disabled={busy || uploadingImage}>
           <Plus />
           {busy ? "Saving property…" : "Save property draft"}
         </button>
