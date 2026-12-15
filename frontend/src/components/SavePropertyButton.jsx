@@ -9,6 +9,7 @@ export default function SavePropertyButton({ propertyId }) {
   const navigate = useNavigate();
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     setSaved(Boolean(user?.savedProperties?.some((id) => String(id) === String(propertyId))));
@@ -21,6 +22,7 @@ export default function SavePropertyButton({ propertyId }) {
     event.stopPropagation();
     if (!user) return navigate("/login");
     setBusy(true);
+    setError("");
     try {
       if (saved) {
         await api.delete(`/saved-properties/${propertyId}`);
@@ -29,6 +31,8 @@ export default function SavePropertyButton({ propertyId }) {
         await api.post(`/saved-properties/${propertyId}`);
         setSaved(true);
       }
+    } catch (err) {
+      setError(err.message);
     } finally {
       setBusy(false);
     }
@@ -41,7 +45,7 @@ export default function SavePropertyButton({ propertyId }) {
       onClick={toggle}
       disabled={busy}
       aria-label={saved ? "Remove saved property" : "Save property"}
-      title={saved ? "Remove from saved homes" : "Save this property"}
+      title={error || (saved ? "Remove from saved homes" : "Save this property")}
     >
       <Heart fill={saved ? "currentColor" : "none"} />
     </button>
