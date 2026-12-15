@@ -23,6 +23,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [submittingId, setSubmittingId] = useState("");
+  const [archivingId, setArchivingId] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -68,6 +69,22 @@ export default function DashboardPage() {
   const upcomingInspections = inspections.filter((item) =>
     ["pending", "counter_proposed", "confirmed"].includes(item.status),
   ).length;
+
+  const archiveProperty = async (property) => {
+    if (!window.confirm("Archive this property? It will no longer appear in public search.")) return;
+    setArchivingId(property._id);
+    setError("");
+    try {
+      const { data } = await api.patch(`/properties/${property._id}/archive`);
+      setProperties((current) => current.map((item) =>
+        item._id === property._id ? data.property : item,
+      ));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setArchivingId("");
+    }
+  };
 
   const submitForReview = async (property) => {
     setSubmittingId(property._id);
@@ -174,6 +191,15 @@ export default function DashboardPage() {
                               onClick={() => submitForReview(property)}
                             >
                               {submittingId === property._id ? "Submitting..." : "Submit for review"}
+                            </button>
+                          )}
+                          {property.listingStatus === "published" && (
+                            <button
+                              className="archive-property-button"
+                              disabled={archivingId === property._id}
+                              onClick={() => archiveProperty(property)}
+                            >
+                              {archivingId === property._id ? "Archiving..." : "Archive"}
                             </button>
                           )}
                         </div>
