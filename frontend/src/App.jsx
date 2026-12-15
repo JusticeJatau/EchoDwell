@@ -17,6 +17,9 @@ import AgentsPage from "./pages/AgentsPage.jsx";
 import VerificationPage from "./pages/VerificationPage.jsx";
 import EditPropertyPage from "./pages/EditPropertyPage.jsx";
 import SavedPropertiesPage from "./pages/SavedPropertiesPage.jsx";
+import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
+import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import { useAuthStore } from "./store/authStore.js";
 function Protected({ roles, children }) {
   const { user, loading } = useAuthStore();
@@ -54,6 +57,9 @@ export default function App() {
         <Route path="/properties/:slug" element={<PropertyPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/how-it-works" element={<HomePage compact />} />
         <Route
           path="/billing"
