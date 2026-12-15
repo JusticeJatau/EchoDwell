@@ -67,8 +67,15 @@ export const updateSettings = asyncHandler(async (req, res) => {
 export const reviewOrganization = asyncHandler(async (req, res) => {
   const organization = await Organization.findById(req.params.id);
   if (!organization) throw new ApiError(404, "Organization not found");
+  if (!["approve", "reject"].includes(req.body.decision))
+    throw new ApiError(400, "Choose approve or reject");
   const approved = req.body.decision === "approve";
+  if (approved && !organization.documents?.length)
+    throw new ApiError(409, "Upload and review verification documents before approval");
   organization.verificationStatus = approved ? "approved" : "rejected";
+  organization.documents.forEach((document) => {
+    document.status = approved ? "approved" : "rejected";
+  });
   if (approved && organization.subscription.status === "pending_verification")
     organization.subscription.status = "active";
   await organization.save();
