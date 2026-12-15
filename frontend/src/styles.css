@@ -1864,3 +1864,23 @@ footer {
   border-radius: 10px;
   object-fit: cover;
 }
+
+.property-card { position: relative; }
+.property-card-link { display: block; }
+.save-property-button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  color: #35483e;
+  box-shadow: 0 4px 14px #10281d24;
+}
+.save-property-button.saved { color: #c33a4a; }
+.save-property-button:disabled { opacity: .6; cursor: wait; }
