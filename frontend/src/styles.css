@@ -1663,3 +1663,77 @@ footer {
   }
   .inspection-item-actions { justify-content: flex-start; }
 }
+
+
+.agent-invite-panel {
+  max-width: 760px;
+  margin: 28px 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+.agent-invite-panel h2,
+.agent-authorization-list h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 18px;
+}
+.agent-invite-panel h2 svg,
+.agent-authorization-list h2 svg { color: var(--green); }
+.agent-invite-panel > label {
+  display: grid;
+  gap: 7px;
+  max-width: 480px;
+  font-weight: 700;
+  font-size: .9rem;
+}
+.agent-invite-panel input[type="email"] {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.agent-invite-panel > p { color: var(--muted); }
+.agent-property-options {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 18px;
+}
+.agent-property-options label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.agent-invite-panel > button,
+.agent-authorization-actions button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 15px;
+  background: var(--green);
+  color: white;
+  font-weight: 700;
+}
+.agent-invite-panel > button:disabled { opacity: .5; }
+.agent-authorization-list { margin-top: 34px; }
+.agent-authorization-list > h2 { margin-bottom: 16px; }
+.agent-authorization {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+.agent-authorization h3 { margin: 0 0 5px; }
+.agent-authorization p { margin: 5px 0; color: var(--muted); }
+.agent-authorization-actions { display: flex; gap: 8px; }
+.agent-authorization-actions .danger { background: #a12c24; }
+@media (max-width: 700px) {
+  .agent-authorization { align-items: flex-start; flex-direction: column; }
+  .agent-authorization-actions { width: 100%; }
+  .agent-authorization-actions button { flex: 1; }
+}
