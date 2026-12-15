@@ -27,6 +27,7 @@ const userSchema = new mongoose.Schema(
     },
     avatar: String,
     organization: { type: mongoose.Schema.Types.ObjectId, ref: "Organization" },
+    savedProperties: [{ type: mongoose.Schema.Types.ObjectId, ref: "Property" }],
     verificationStatus: {
       type: String,
       enum: ["not_started", "pending", "approved", "rejected"],
@@ -61,6 +62,7 @@ userSchema.methods.toSafeObject = function () {
     organization: this.organization,
     verificationStatus: this.verificationStatus,
     status: this.status,
+    savedProperties: this.savedProperties || [],
   };
 };
 
