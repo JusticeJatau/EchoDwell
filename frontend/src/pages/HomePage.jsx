@@ -16,67 +16,65 @@ import { useState } from "react";
 export default function HomePage({ compact = false }) {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
+
   const submit = (event) => {
     event.preventDefault();
-    navigate(`/properties?search=${encodeURIComponent(search)}`);
+    navigate(`/properties?search=${encodeURIComponent(search.trim())}`);
   };
-  if (compact)
+
+  if (compact) {
     return (
       <section className="page-section narrow">
-        <span className="eyebrow">How EchoDwell works</span>
-        <h1>A clearer path from search to inspection.</h1>
+        <span className="eyebrow">How it works</span>
+        <h1>Find a home and arrange a viewing.</h1>
         <div className="steps">
           <article>
             <b>01</b>
-            <h3>Search transparently</h3>
-            <p>
-              Compare available homes, real charges and verified management
-              details.
-            </p>
+            <h3>Search listings</h3>
+            <p>Browse homes by location, property type and rent.</p>
           </article>
           <article>
             <b>02</b>
-            <h3>Talk securely</h3>
-            <p>
-              Message the owner or authorized agent without leaving EchoDwell.
-            </p>
+            <h3>Contact the manager</h3>
+            <p>Ask questions about a property before you visit.</p>
           </article>
           <article>
             <b>03</b>
-            <h3>Inspect first</h3>
-            <p>
-              Agree on a free inspection time before making a rental decision.
-            </p>
+            <h3>Arrange an inspection</h3>
+            <p>Agree on a suitable time to see the property in person.</p>
           </article>
         </div>
       </section>
     );
+  }
+
   return (
     <>
       <section className="hero">
         <div className="hero-copy">
           <span className="eyebrow">
-            <BadgeCheck size={16} /> Verified rental discovery
+            <BadgeCheck size={16} /> Rental listings
           </span>
-          <h1>Find a place that feels right—and know who listed it.</h1>
+          <h1>Find a home that fits your needs.</h1>
           <p>
-            Search available homes around you, understand every fee, and arrange
-            an inspection directly with verified owners and authorized agents.
+            Browse rental properties, compare prices and contact the person
+            managing each listing.
           </p>
           <form className="hero-search" onSubmit={submit}>
             <Search />
             <input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Damaturu, Nayi Nawa, Yobe…"
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Enter an area, city or landmark"
+              aria-label="Search rental properties"
             />
-            <button>Search homes</button>
+            <button>Search properties</button>
           </form>
           <div className="hero-links">
             <Link to="/properties">
-              Explore listings <ArrowRight size={17} />
+              Browse properties <ArrowRight size={17} />
             </Link>
-            <Link to="/register">List your property</Link>
+            <Link to="/register">List a property</Link>
           </div>
         </div>
         <div className="hero-visual">
@@ -87,68 +85,56 @@ export default function HomePage({ compact = false }) {
           <div className="floating-card">
             <ShieldCheck />
             <div>
-              <strong>Clear verification</strong>
-              <span>Know who owns and manages each listing.</span>
+              <strong>Know who manages the listing</strong>
+              <span>Check the listing details before arranging a visit.</span>
             </div>
           </div>
         </div>
       </section>
+
       <section className="trust-strip">
         <div>
           <Building2 />
-          <strong>Properties with real availability</strong>
+          <strong>Rental property listings</strong>
         </div>
         <div>
           <MapPin />
-          <strong>Search close to your live location</strong>
+          <strong>Search by location</strong>
         </div>
         <div>
           <ShieldCheck />
-          <strong>Owner and agent accountability</strong>
+          <strong>Owner and agent details</strong>
         </div>
       </section>
+
       <section className="home-section">
         <div className="section-heading">
-          <span className="eyebrow">Built for the real rental journey</span>
-          <h2>From searching to inspecting, everything stays clear.</h2>
+          <span className="eyebrow">For people looking for a home</span>
+          <h2>Compare properties before you arrange a visit.</h2>
           <p>
-            EchoDwell brings property availability, complete charges and trusted
-            communication into one organised process.
+            Check the location, rent, available units and other charges shown
+            on each listing.
           </p>
         </div>
         <div className="feature-grid">
           <article>
-            <div className="feature-icon">
-              <MapPin />
-            </div>
-            <h3>Nearby discovery</h3>
-            <p>
-              Use your live location to see available properties closest to you,
-              ordered by real distance.
-            </p>
+            <div className="feature-icon"><MapPin /></div>
+            <h3>Search by area</h3>
+            <p>Find properties in a city, neighbourhood or nearby location.</p>
           </article>
           <article>
-            <div className="feature-icon">
-              <Eye />
-            </div>
-            <h3>Transparent costs</h3>
-            <p>
-              See rent, agency, caution, legal and service charges before
-              starting a conversation.
-            </p>
+            <div className="feature-icon"><Eye /></div>
+            <h3>Check the costs</h3>
+            <p>Review the rent and listed charges before contacting the manager.</p>
           </article>
           <article>
-            <div className="feature-icon">
-              <CalendarCheck />
-            </div>
-            <h3>Free inspections</h3>
-            <p>
-              Propose a time, agree with the owner or agent and track the
-              inspection from your account.
-            </p>
+            <div className="feature-icon"><CalendarCheck /></div>
+            <h3>Arrange a visit</h3>
+            <p>Contact the property manager to discuss an inspection.</p>
           </article>
         </div>
       </section>
+
       <section className="owner-section">
         <div className="owner-image">
           <img
@@ -157,43 +143,34 @@ export default function HomePage({ compact = false }) {
           />
         </div>
         <div className="owner-copy">
-          <span className="eyebrow">For owners and agencies</span>
-          <h2>One place to manage every property and enquiry.</h2>
+          <span className="eyebrow">For property owners and agencies</span>
+          <h2>Manage your rental listings in one place.</h2>
           <p>
-            Create compounds with multiple units, assign authorised agents,
-            receive enquiries and keep availability accurate without repeating
-            the same property information.
+            Add properties, record their units and keep availability up to
+            date. Agencies can also work with authorised agents.
           </p>
           <ul>
-            <li>
-              <BadgeCheck />
-              Clear owner and agent verification
-            </li>
-            <li>
-              <Building2 />
-              Compound and apartment-unit management
-            </li>
-            <li>
-              <KeyRound />
-              Activation includes your first month
-            </li>
+            <li><BadgeCheck /> Submit your account for verification</li>
+            <li><Building2 /> Manage properties and their units</li>
+            <li><KeyRound /> Choose an account plan</li>
           </ul>
           <Link className="button" to="/register">
-            Start listing properties <ArrowRight size={17} />
+            Create an account <ArrowRight size={17} />
           </Link>
         </div>
       </section>
+
       <section className="process-section">
         <div className="section-heading">
-          <span className="eyebrow">A safer process</span>
-          <h2>Do not pay rent from pictures alone.</h2>
+          <span className="eyebrow">Before you rent</span>
+          <h2>Visit the property before making payment.</h2>
         </div>
         <div className="process-track">
           {[
-            ["01", Search, "Find a suitable home"],
-            ["02", ShieldCheck, "Chat with the verified manager"],
-            ["03", CalendarCheck, "Arrange a free inspection"],
-            ["04", Home, "Confirm only after inspection"],
+            ["01", Search, "Find a property"],
+            ["02", ShieldCheck, "Review the listing"],
+            ["03", CalendarCheck, "Arrange an inspection"],
+            ["04", Home, "Make your decision"],
           ].map(([number, Icon, label]) => (
             <article key={number}>
               <span>{number}</span>
@@ -203,18 +180,15 @@ export default function HomePage({ compact = false }) {
           ))}
         </div>
       </section>
+
       <section className="home-cta">
         <div>
-          <span className="eyebrow">Your next place can start here</span>
-          <h2>Search confidently. List responsibly.</h2>
+          <span className="eyebrow">EchoDwell</span>
+          <h2>Start your property search.</h2>
         </div>
         <div>
-          <Link className="button light" to="/properties">
-            Find a home
-          </Link>
-          <Link className="button outline" to="/register">
-            List a property
-          </Link>
+          <Link className="button light" to="/properties">Find a property</Link>
+          <Link className="button outline" to="/register">List a property</Link>
         </div>
       </section>
     </>
