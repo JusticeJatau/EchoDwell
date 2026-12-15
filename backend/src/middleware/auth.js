@@ -10,7 +10,7 @@ export const protect = asyncHandler(async (req, _res, next) => {
   if (!token) throw new ApiError(401, "Please sign in to continue");
   const decoded = jwt.verify(token, process.env.JWT_SECRET);
   const user = await User.findById(decoded.userId);
-  if (!user || user.status !== "active" || (decoded.tokenVersion || 0) !== (user.tokenVersion || 0))
+  if (!user || user.status === "suspended" || (decoded.tokenVersion || 0) !== (user.tokenVersion || 0))
     throw new ApiError(401, "Your session is unavailable");
   req.user = user;
   next();
