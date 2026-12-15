@@ -3,6 +3,8 @@ import Property from "../models/Property.js";
 import { ApiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 export const requestInspection = asyncHandler(async (req, res) => {
+  if (req.user.role !== "seeker")
+    throw new ApiError(403, "Only house seekers can request an inspection");
   const property = await Property.findOne({
     _id: req.body.propertyId,
     listingStatus: "published",
