@@ -1845,3 +1845,22 @@ footer {
   font-weight: 750;
 }
 .archive-property-button:disabled { opacity: .55; cursor: wait; }
+
+.edit-property-link {
+  margin-top: 5px;
+  color: var(--green);
+  font-size: .8rem;
+  font-weight: 750;
+}
+.edit-property-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.edit-property-images img {
+  width: 130px;
+  height: 100px;
+  border-radius: 10px;
+  object-fit: cover;
+}
