@@ -6,6 +6,7 @@ import Payment from "../models/Payment.js";
 import AuditLog from "../models/AuditLog.js";
 import { ApiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { cacheDeleteByPrefix } from "../services/redisService.js";
 
 const log = (req, action, targetType, targetId, details) =>
   AuditLog.create({
@@ -110,6 +111,7 @@ export const reviewProperty = asyncHandler(async (req, res) => {
     ? new Date()
     : property.lastConfirmedAvailableAt;
   await property.save();
+  await Promise.all([cacheDeleteByPrefix("http:properties:"), cacheDeleteByPrefix("http:property-detail:")]);
   await log(
     req,
     `property.${property.listingStatus}`,
