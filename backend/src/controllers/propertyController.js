@@ -1,3 +1,11 @@
+export const getManageProperty = asyncHandler(async (req, res) => {
+  const property = await Property.findById(req.params.id);
+  if (!property) throw new ApiError(404, "Property not found");
+  if (!(await canManage(req.user, property, "editProperty")))
+    throw new ApiError(403, "You are not authorized to manage this property");
+  res.json({ property });
+});
+
 import Property from "../models/Property.js";
 import Organization from "../models/Organization.js";
 import Authorization from "../models/Authorization.js";
