@@ -33,11 +33,11 @@ export async function sendVerificationEmail(user) {
 }
 
 export const requestEmailVerification = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user?._id || req.body.userId);
-  if (!user) throw new ApiError(404, "Account not found");
-  if (user.emailVerified) return res.json({ message: "Your email is already verified" });
-  await sendVerificationEmail(user);
-  res.json({ message: "Verification email sent" });
+  const user = req.user?._id
+    ? await User.findById(req.user._id)
+    : await User.findOne({ email: String(req.body.email || "").trim().toLowerCase() });
+  if (user && !user.emailVerified) await sendVerificationEmail(user);
+  res.json({ message: "If the account exists and still needs verification, a new link has been sent." });
 });
 
 export const verifyEmail = asyncHandler(async (req, res) => {
