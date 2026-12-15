@@ -303,7 +303,7 @@ export default function AddPropertyPage() {
                     onChange={(e) => unitField(index, "furnishing", e.target.value)}
                   >
                     <option value="unfurnished">Unfurnished</option>
-                    <option value="semi_furnished">Semi-furnished</option>
+                    <option value="semi-furnished">Semi-furnished</option>
                     <option value="furnished">Furnished</option>
                   </select>
                 </label>
