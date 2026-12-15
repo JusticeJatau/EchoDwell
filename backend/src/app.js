@@ -70,7 +70,7 @@ app.get("/api/health", (_req, res) =>
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", signedMedia, propertyRoutes);
 app.use("/api/billing", billingRoutes);
-app.use("/api/admin", adminRoutes);
+app.use("/api/admin", signedMedia, adminRoutes);
 app.use("/api/agents", agentRoutes);
 app.use("/api/conversations", conversationRoutes);
 app.use("/api/inspections", inspectionRoutes);
