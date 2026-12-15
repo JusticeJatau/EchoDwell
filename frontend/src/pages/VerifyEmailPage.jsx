@@ -21,7 +21,8 @@ export default function VerifyEmailPage() {
   };
   useEffect(() => {
     const token = params.get("token");
-    if (!token) return;
+    if (!token || verificationStarted.current) return;
+    verificationStarted.current = true;
     api.post("/auth/verify-email", { token })
       .then(({ data }) => { setMessage(data.message); setStatus("success"); })
       .catch((error) => { setMessage(error.message); setStatus("error"); });
