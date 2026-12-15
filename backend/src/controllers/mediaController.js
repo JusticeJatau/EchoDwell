@@ -2,7 +2,8 @@ import { ApiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import Organization from "../models/Organization.js";
 import User from "../models/User.js";
-import { uploadPrivateImage } from "../services/backblazeService.js";
+import { uploadPrivateImage, createPrivateReadUrl } from "../services/backblazeService.js";
+import cloudinary from "../config/cloudinary.js";
 
 export const uploadPropertyImage = asyncHandler(async (req, res) => {
   const dataUrl = req.body.dataUrl;
@@ -12,7 +13,7 @@ export const uploadPropertyImage = asyncHandler(async (req, res) => {
   const buffer = Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64");
   if (buffer.length > 5 * 1024 * 1024) throw new ApiError(413, "Image must be 5 MB or smaller");
   const image = await uploadPrivateImage(buffer, match[1], req.user._id.toString());
-  res.status(201).json({ image: { ...image, type: "image" } });
+  const url = await createPrivateReadUrl(image.key, 900);\n  res.status(201).json({ image: { ...image, url, type: "image" } });
 });
 
 export const uploadVerificationDocument = asyncHandler(async (req, res) => {
