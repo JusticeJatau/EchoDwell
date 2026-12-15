@@ -27,7 +27,11 @@ export default function InspectionsPage() {
     setError("");
     try {
       const { data } = await api.patch(`/inspections/${inspection._id}`, { status });
-      setItems((current) => current.map((item) => item._id === inspection._id ? data.inspection : item));
+      setItems((current) => current.map((item) =>
+        item._id === inspection._id
+          ? { ...item, ...data.inspection, property: item.property, seeker: item.seeker, owner: item.owner, assignedAgent: item.assignedAgent }
+          : item,
+      ));
     } catch (err) {
       setError(err.message);
     } finally {
