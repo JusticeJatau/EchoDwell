@@ -6,6 +6,9 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { sendEmail, emailButton } from "../services/emailService.js";
 
 const hash = (value) => crypto.createHash("sha256").update(value).digest("hex");
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+})[char]);
 const tokenUrl = (path, token) => `${(process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, "")}${path}?token=${encodeURIComponent(token)}`;
 
 async function issueToken(user, purpose) {
@@ -23,10 +26,11 @@ async function issueToken(user, purpose) {
 export async function sendVerificationEmail(user) {
   const token = await issueToken(user, "email_verification");
   const url = tokenUrl("/verify-email", token);
+  const safeName = escapeHtml(user.name);
   return sendEmail({
     to: user.email,
     subject: "Verify your EchoDwell email",
-    html: `<p>Hello ${user.name},</p><p>Confirm your email address to finish setting up your EchoDwell account.</p>${emailButton(url, "Verify email")}<p>This link expires in 24 hours. If you did not create this account, ignore this message.</p>`,
+    html: `<p>Hello ${safeName},</p><p>Confirm your email address to finish setting up your EchoDwell account.</p>${emailButton(url, "Verify email")}<p>This link expires in 24 hours. If you did not create this account, ignore this message.</p>`,
     text: `Verify your EchoDwell email: ${url}`,
     idempotencyKey: `verify-${user._id}-${hash(token)}`,
   });
@@ -59,6 +63,7 @@ export const requestPasswordReset = asyncHandler(async (req, res) => {
   if (user) {
     const token = await issueToken(user, "password_reset");
     const url = tokenUrl("/reset-password", token);
+    const safeName = escapeHtml(user.name);
     await sendEmail({
       to: user.email,
       subject: "Reset your EchoDwell password",
