@@ -9,7 +9,8 @@ import {
   submitProperty,
   updateProperty,
 } from "../controllers/propertyController.js";
-import { allowRoles, protect } from "../middleware/auth.js";\nimport { redisCache } from "../middleware/redisCache.js";
+import { allowRoles, protect } from "../middleware/auth.js";
+import { redisCache } from "../middleware/redisCache.js";
 const router = Router();
 router.get("/", redisCache("properties", 90), listProperties);
 router.get(
