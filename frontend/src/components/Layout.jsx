@@ -18,17 +18,20 @@ export default function Layout() {
           <NavLink to="/properties">Find a home</NavLink>
           <NavLink to="/how-it-works">How it works</NavLink>
           {user && (
-            <NavLink
-              to={
-                user.role === "platform_admin"
-                  ? "/admin"
-                  : user.role === "seeker"
-                    ? "/account"
-                    : "/dashboard"
-              }
-            >
-              Dashboard
-            </NavLink>
+            <>
+              <NavLink
+                to={
+                  user.role === "platform_admin"
+                    ? "/admin"
+                    : user.role === "seeker"
+                      ? "/account"
+                      : "/dashboard"
+                }
+              >
+                Dashboard
+              </NavLink>
+              {user.role !== "platform_admin" && <NavLink to="/messages">Messages</NavLink>}
+            </>
           )}
           {user ? (
             <button className="nav-button" onClick={logout}>
