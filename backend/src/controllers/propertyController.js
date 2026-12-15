@@ -217,3 +217,16 @@ export const submitProperty = asyncHandler(async (req, res) => {
   await property.save();
   res.json({ property, message: "Property submitted for review" });
 });
+
+
+export const archiveProperty = asyncHandler(async (req, res) => {
+  const property = await Property.findById(req.params.id);
+  if (!property) throw new ApiError(404, "Property not found");
+  if (!(await canManage(req.user, property, "editProperty")))
+    throw new ApiError(403, "You are not authorized to archive this property");
+  if (property.listingStatus === "hidden")
+    throw new ApiError(409, "This property is already archived");
+  property.listingStatus = "hidden";
+  await property.save();
+  res.json({ property, message: "Property archived" });
+});
