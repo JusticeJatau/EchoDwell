@@ -1749,3 +1749,13 @@ footer {
   font-weight: 750;
 }
 .submit-review-button:disabled { opacity: .55; cursor: wait; }
+
+.property-image-preview {
+  display: block;
+  width: min(100%, 420px);
+  max-height: 260px;
+  margin: 12px 0;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
