@@ -9,6 +9,7 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, minlength: 8, select: false },
     emailVerified: { type: Boolean, default: true },
     emailVerifiedAt: Date,
+    tokenVersion: { type: Number, default: 0 },
     role: {
       type: String,
       enum: ["seeker", "owner", "agent", "agency_admin", "agency_agent", "platform_admin"],
