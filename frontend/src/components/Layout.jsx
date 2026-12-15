@@ -34,6 +34,7 @@ export default function Layout() {
                 <>
                   <NavLink to="/messages">Messages</NavLink>
                   <NavLink to="/inspections">Inspections</NavLink>
+                  {["owner", "agent", "agency_admin", "agency_agent"].includes(user.role) && <NavLink to="/agents">Agents</NavLink>}
                 </>
               )}
             </>
