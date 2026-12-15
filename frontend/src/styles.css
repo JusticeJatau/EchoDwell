@@ -1591,3 +1591,75 @@ footer {
   .unit { gap: 12px; }
   .unit-price { text-align: left; }
 }
+
+
+.inspection-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.inspection-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.inspection-item-icon {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--mint);
+  color: var(--green);
+}
+.inspection-item-main {
+  flex: 1;
+  min-width: 0;
+}
+.inspection-item-main h3 { margin: 0 0 7px; }
+.inspection-item-main p {
+  margin: 5px 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.inspection-item-side {
+  display: grid;
+  justify-items: end;
+  gap: 9px;
+}
+.inspection-item-side > strong { font-size: .9rem; }
+.inspection-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.inspection-item-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--green);
+  color: white;
+  font-weight: 700;
+  font-size: .82rem;
+}
+.inspection-item-actions button.danger { background: #a12c24; }
+.status-confirmed { background: #e0f3e7; color: #176b4b; }
+.status-cancelled, .status-no_show { background: #fee8e6; color: #9d231b; }
+@media (max-width: 760px) {
+  .inspection-item { flex-wrap: wrap; }
+  .inspection-item-side {
+    width: 100%;
+    justify-items: start;
+    padding-left: 58px;
+  }
+  .inspection-item-actions { justify-content: flex-start; }
+}
