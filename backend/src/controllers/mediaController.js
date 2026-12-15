@@ -1,6 +1,8 @@
 import cloudinary from "../config/cloudinary.js";
 import { ApiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import Organization from "../models/Organization.js";
+import User from "../models/User.js";
 
 export const uploadPropertyImage = asyncHandler(async (req, res) => {
   const dataUrl = req.body.dataUrl;
@@ -30,9 +32,6 @@ export const uploadPropertyImage = asyncHandler(async (req, res) => {
   });
 });
 
-
-import Organization from "../models/Organization.js";
-import User from "../models/User.js";
 
 export const uploadVerificationDocument = asyncHandler(async (req, res) => {
   const dataUrl = req.body.dataUrl;
