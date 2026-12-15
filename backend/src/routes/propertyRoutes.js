@@ -9,9 +9,9 @@ import {
   submitProperty,
   updateProperty,
 } from "../controllers/propertyController.js";
-import { allowRoles, protect } from "../middleware/auth.js";
+import { allowRoles, protect } from "../middleware/auth.js";\nimport { redisCache } from "../middleware/redisCache.js";
 const router = Router();
-router.get("/", listProperties);
+router.get("/", redisCache("properties", 90), listProperties);
 router.get(
   "/mine",
   protect,
@@ -25,7 +25,7 @@ router.get(
   myProperties,
 );
 router.get("/:id/manage", protect, getManageProperty);
-router.get("/:slug", getProperty);
+router.get("/:slug", redisCache("property-detail", 90), getProperty);
 router.post("/", protect, allowRoles("owner", "agency_admin"), createProperty);
 router.patch(
   "/:id/archive",
