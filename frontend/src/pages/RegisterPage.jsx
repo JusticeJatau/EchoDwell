@@ -19,7 +19,7 @@ export default function RegisterPage() {
     setError("");
     try {
       const user = await register(form);
-      navigate(user.role === "seeker" ? "/account" : "/billing");
+      navigate("/verify-email");
     } catch (err) {
       setError(err.message);
     }
