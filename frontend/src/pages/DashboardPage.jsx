@@ -3,6 +3,7 @@ import {
   Building2,
   CalendarDays,
   CreditCard,
+  Heart,
   MessageCircle,
   Plus,
   Search,
@@ -127,6 +128,7 @@ export default function DashboardPage() {
           <div className="stat-grid">
             {seeker ? (
               <>
+                <article><Heart /><span>Saved homes</span><strong>{user?.savedProperties?.length || 0}</strong></article>
                 <article><MessageCircle /><span>Conversations</span><strong>{conversations.length}</strong></article>
                 <article><CalendarDays /><span>Upcoming inspections</span><strong>{upcomingInspections}</strong></article>
                 <article><Search /><span>Find a property</span><strong><Link to="/properties">Browse</Link></strong></article>
