@@ -36,7 +36,7 @@ io.use(async (socket, next) => {
     if (!token) return next(new Error("Authentication required"));
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.userId);
-    if (!user || user.status === "suspended")
+    if (!user || user.status !== "active" || (decoded.tokenVersion || 0) !== (user.tokenVersion || 0))
       return next(new Error("Your session is unavailable"));
     socket.data.userId = user._id.toString();
     next();
