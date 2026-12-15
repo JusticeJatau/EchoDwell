@@ -40,8 +40,8 @@ export const uploadVerificationDocument = asyncHandler(async (req, res) => {
     : null;
   if (!match)
     throw new ApiError(400, "Choose a PDF, JPG or PNG document");
-  if (dataUrl.length > 14 * 1024 * 1024)
-    throw new ApiError(413, "Document must be 10 MB or smaller");
+  if (dataUrl.length > 7 * 1024 * 1024)
+    throw new ApiError(413, "Document must be 5 MB or smaller");
   if (!req.user.organization)
     throw new ApiError(404, "Organization not found");
 
