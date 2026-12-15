@@ -59,28 +59,59 @@ export const updateInspection = asyncHandler(async (req, res) => {
     ],
   });
   if (!inspection) throw new ApiError(404, "Inspection not found");
-  const allowed = [
-    "counter_proposed",
-    "confirmed",
-    "completed",
-    "cancelled",
-    "no_show",
-  ];
-  if (!allowed.includes(req.body.status))
-    throw new ApiError(400, "Invalid inspection status");
-  if (req.body.scheduledFor) {
+
+  const isSeeker = inspection.seeker.equals(req.user._id);
+  const isManager =
+    inspection.owner.equals(req.user._id) ||
+    Boolean(inspection.assignedAgent?.equals(req.user._id));
+  const nextStatus = req.body.status;
+
+  if (["completed", "cancelled", "no_show"].includes(inspection.status))
+    throw new ApiError(409, "This inspection is already closed");
+
+  if (nextStatus === "cancelled") {
+    inspection.status = "cancelled";
+  } else if (nextStatus === "counter_proposed") {
+    if (!req.body.scheduledFor)
+      throw new ApiError(400, "Choose a new inspection date and time");
     const date = new Date(req.body.scheduledFor);
-    if (date <= new Date())
+    if (!Number.isFinite(date.getTime()) || date <= new Date())
       throw new ApiError(400, "Choose a future inspection time");
     inspection.scheduledFor = date;
     inspection.proposedBy = req.user._id;
+    inspection.status = "counter_proposed";
+  } else if (nextStatus === "confirmed") {
+    if (!["pending", "counter_proposed"].includes(inspection.status))
+      throw new ApiError(409, "This inspection cannot be confirmed now");
+    if (inspection.status === "pending" && !isManager)
+      throw new ApiError(403, "Only the property manager can confirm this request");
+    if (
+      inspection.status === "counter_proposed" &&
+      inspection.proposedBy.equals(req.user._id)
+    )
+      throw new ApiError(403, "The other participant must confirm the proposed time");
+    inspection.status = "confirmed";
+  } else if (nextStatus === "completed") {
+    if (inspection.status !== "confirmed")
+      throw new ApiError(409, "Only a confirmed inspection can be marked complete");
+    if (isSeeker) inspection.seekerConfirmedCompletion = true;
+    if (isManager) inspection.managerConfirmedCompletion = true;
+    if (
+      inspection.seekerConfirmedCompletion &&
+      inspection.managerConfirmedCompletion
+    ) {
+      inspection.status = "completed";
+    }
+  } else if (nextStatus === "no_show") {
+    if (!isManager)
+      throw new ApiError(403, "Only the property manager can report a no-show");
+    if (inspection.status !== "confirmed" || inspection.scheduledFor > new Date())
+      throw new ApiError(409, "A no-show can only be recorded after the confirmed visit time");
+    inspection.status = "no_show";
+  } else {
+    throw new ApiError(400, "Invalid inspection action");
   }
-  inspection.status = req.body.status;
-  if (req.body.status === "completed") {
-    if (inspection.seeker.equals(req.user._id))
-      inspection.seekerConfirmedCompletion = true;
-    else inspection.managerConfirmedCompletion = true;
-  }
+
   await inspection.save();
   res.json({ inspection });
 });
