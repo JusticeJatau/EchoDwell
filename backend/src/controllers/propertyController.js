@@ -176,10 +176,14 @@ export const updateProperty = asyncHandler(async (req, res) => {
 });
 
 export const submitProperty = asyncHandler(async (req, res) => {
-  const property = await Property.findById(req.params.id);
+  const property = await Property.findById(req.params.id).populate("organization");
   if (!property) throw new ApiError(404, "Property not found");
   if (!(await canManage(req.user, property, "createListings")))
     throw new ApiError(403, "You are not authorized to submit this property");
+  if (property.organization?.verificationStatus !== "approved")
+    throw new ApiError(409, "Complete account verification before submitting a listing");
+  if (!["active", "grace_period"].includes(property.organization?.subscription?.status))
+    throw new ApiError(402, "Your membership must be active to submit a listing");
   if (
     !property.units.length ||
     !property.media.some((item) => item.type === "image")
