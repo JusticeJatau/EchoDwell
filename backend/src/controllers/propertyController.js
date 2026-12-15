@@ -3,6 +3,28 @@ import Organization from "../models/Organization.js";
 import Authorization from "../models/Authorization.js";
 import { ApiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { cacheDeleteByPrefix } from "../services/redisService.js";
+
+const clearPropertyCache = async () => {
+  await Promise.all([
+    cacheDeleteByPrefix("http:properties:"),
+    cacheDeleteByPrefix("http:property-detail:"),
+  ]);
+};
+
+const validateMediaKeys = (media, userId, existingMedia = []) => {
+  if (!Array.isArray(media)) throw new ApiError(400, "Property images must be uploaded first");
+  for (const item of media) {
+    if (item?.type !== "image") continue;
+    const ownedUpload = typeof item.key === "string" && item.key.startsWith(`properties/${userId}/`);
+    const unchangedLegacyImage = existingMedia.some((old) =>
+      !old.key && old.url && old.url === item.url && old.publicId && old.publicId === item.publicId
+    );
+    if (!ownedUpload && !unchangedLegacyImage) {
+      throw new ApiError(400, "Upload property images through EchoDwell before adding them");
+    }
+  }
+};
 
 const makeSlug = (title) =>
   `${title
@@ -115,6 +137,7 @@ export const getProperty = asyncHandler(async (req, res) => {
   if (!property) throw new ApiError(404, "Property not found");
   property.views += 1;
   await property.save();
+  await clearPropertyCache();
   res.json({ property });
 });
 
@@ -146,14 +169,34 @@ export const createProperty = asyncHandler(async (req, res) => {
       402,
       "Activate your account before publishing properties",
     );
+  const {
+    title,
+    description,
+    propertyType,
+    location,
+    amenities,
+    utilities,
+    media,
+    units,
+  } = req.body;
+  validateMediaKeys(media, req.user._id.toString());
   const property = await Property.create({
-    ...req.body,
-    slug: makeSlug(req.body.title),
+    title,
+    description,
+    propertyType,
+    location,
+    amenities,
+    utilities,
+    media,
+    units,
+    slug: makeSlug(title),
     owner: req.user._id,
     organization: organization._id,
     manager: req.user._id,
     managementType: organization.type === "agency" ? "agency" : "owner",
+    listingStatus: "draft",
   });
+  await clearPropertyCache();
   res.status(201).json({ property });
 });
 
@@ -162,24 +205,39 @@ export const updateProperty = asyncHandler(async (req, res) => {
   if (!property) throw new ApiError(404, "Property not found");
   if (!(await canManage(req.user, property, "editProperty")))
     throw new ApiError(403, "You are not authorized to edit this property");
-  const protectedFields = [
-    "owner",
-    "organization",
-    "listingStatus",
-    "views",
-    "slug",
+
+  const allowedFields = [
+    "title",
+    "description",
+    "propertyType",
+    "location",
+    "amenities",
+    "utilities",
+    "media",
+    "units",
   ];
-  protectedFields.forEach((field) => delete req.body[field]);
-  Object.assign(property, req.body);
+  const updates = {};
+  if (Object.hasOwn(req.body, "media")) validateMediaKeys(req.body.media, property.owner.toString(), property.media);
+  for (const field of allowedFields) {
+    if (Object.hasOwn(req.body, field)) updates[field] = req.body[field];
+  }
+  const needsReview = Object.keys(updates).length > 0;
+  Object.assign(property, updates);
+  if (property.listingStatus === "published" && needsReview)
+    property.listingStatus = "pending_review";
   await property.save();
   res.json({ property });
 });
 
 export const submitProperty = asyncHandler(async (req, res) => {
-  const property = await Property.findById(req.params.id);
+  const property = await Property.findById(req.params.id).populate("organization");
   if (!property) throw new ApiError(404, "Property not found");
   if (!(await canManage(req.user, property, "createListings")))
     throw new ApiError(403, "You are not authorized to submit this property");
+  if (property.organization?.verificationStatus !== "approved")
+    throw new ApiError(409, "Complete account verification before submitting a listing");
+  if (!["active", "grace_period"].includes(property.organization?.subscription?.status))
+    throw new ApiError(402, "Your membership must be active to submit a listing");
   if (
     !property.units.length ||
     !property.media.some((item) => item.type === "image")
@@ -190,5 +248,30 @@ export const submitProperty = asyncHandler(async (req, res) => {
     );
   property.listingStatus = "pending_review";
   await property.save();
+  await clearPropertyCache();
   res.json({ property, message: "Property submitted for review" });
 });
+
+
+export const archiveProperty = asyncHandler(async (req, res) => {
+  const property = await Property.findById(req.params.id);
+  if (!property) throw new ApiError(404, "Property not found");
+  if (!(await canManage(req.user, property, "editProperty")))
+    throw new ApiError(403, "You are not authorized to archive this property");
+  if (property.listingStatus === "hidden")
+    throw new ApiError(409, "This property is already archived");
+  property.listingStatus = "hidden";
+  await property.save();
+  await clearPropertyCache();
+  res.json({ property, message: "Property archived" });
+});
+
+
+export const getManageProperty = asyncHandler(async (req, res) => {
+  const property = await Property.findById(req.params.id);
+  if (!property) throw new ApiError(404, "Property not found");
+  if (!(await canManage(req.user, property, "editProperty")))
+    throw new ApiError(403, "You are not authorized to manage this property");
+  res.json({ property });
+});
+

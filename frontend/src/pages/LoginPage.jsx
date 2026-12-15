@@ -31,7 +31,7 @@ export default function LoginPage() {
       <form className="auth-card" onSubmit={submit}>
         <span className="eyebrow">Welcome back</span>
         <h1>Sign in to EchoDwell</h1>
-        {error && <div className="notice error">{error}</div>}
+        {error && <div className="notice error">{error}{error.toLowerCase().includes("verify") && <> <Link to="/verify-email">Resend verification email</Link></>}</div>}
         <label>
           Email
           <input
@@ -51,6 +51,7 @@ export default function LoginPage() {
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
         </label>
+        <p><Link to="/forgot-password">Forgot your password?</Link></p>
         <button disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         <p>
           New to EchoDwell? <Link to="/register">Create an account</Link>

@@ -92,6 +92,7 @@ const propertySchema = new mongoose.Schema(
       {
         type: { type: String, enum: ["image", "video"] },
         url: String,
+        key: String,
         publicId: String,
       },
     ],

@@ -14,6 +14,10 @@ import adminRoutes from "./routes/adminRoutes.js";
 import agentRoutes from "./routes/agentRoutes.js";
 import conversationRoutes from "./routes/conversationRoutes.js";
 import inspectionRoutes from "./routes/inspectionRoutes.js";
+import mediaRoutes from "./routes/mediaRoutes.js";
+import savedPropertyRoutes from "./routes/savedPropertyRoutes.js";
+import { signedMedia } from "./middleware/signedMedia.js";
+import { redisCache } from "./middleware/redisCache.js";
 import { webhook } from "./controllers/billingController.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 
@@ -48,7 +52,7 @@ app.post(
     webhook(req, res, next);
   },
 );
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "8mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
@@ -64,12 +68,14 @@ app.get("/api/health", (_req, res) =>
   res.json({ status: "ok", name: "EchoDwell API" }),
 );
 app.use("/api/auth", authRoutes);
-app.use("/api/properties", propertyRoutes);
+app.use("/api/properties", signedMedia, propertyRoutes);
 app.use("/api/billing", billingRoutes);
-app.use("/api/admin", adminRoutes);
+app.use("/api/admin", signedMedia, adminRoutes);
 app.use("/api/agents", agentRoutes);
 app.use("/api/conversations", conversationRoutes);
 app.use("/api/inspections", inspectionRoutes);
+app.use("/api/media", mediaRoutes);
+app.use("/api/saved-properties", savedPropertyRoutes);
 
 if (fs.existsSync(frontendDist)) {
   app.use(express.static(frontendDist));
@@ -80,39 +86,5 @@ if (fs.existsSync(frontendDist)) {
 }
 
 app.use(notFound);
-app.use((err, req, res, next) => {
-  if (
-    err.name === "MongooseError" ||
-    err.name === "MongoNetworkError" ||
-    err.name === "MongoServerSelectionError" ||
-    err.message?.includes("buffering timed out") ||
-    err.message?.includes("Client must be connected")
-  ) {
-    console.warn("[AI Studio] Database offline — returning mock empty response");
-    if (req.method === "GET") {
-      if (
-        req.path === "/api/properties" ||
-        req.path === "/api/properties/mine" ||
-        req.path === "/api/admin/properties/pending"
-      ) {
-        return res.json({ properties: [], total: 0, page: 1, pages: 1 });
-      }
-      if (req.path === "/api/conversations")
-        return res.json({ conversations: [] });
-      if (req.path === "/api/inspections") return res.json({ inspections: [] });
-      if (req.path === "/api/agents") return res.json({ authorizations: [] });
-      if (req.path === "/api/admin/organizations")
-        return res.json({ organizations: [] });
-      return res.json(
-        req.path.endsWith("s") || req.path.endsWith("s/") ? [] : {},
-      );
-    }
-    return res.status(503).json({
-      message: "Service temporarily unavailable (database offline)",
-      error: "Service temporarily unavailable (database offline)",
-    });
-  }
-  next(err);
-});
 app.use(errorHandler);
 export default app;

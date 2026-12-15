@@ -4,6 +4,10 @@ import {
   getSettings,
   listOrganizations,
   listPendingProperties,
+  listUsers,
+  listPayments,
+  listAuditLogs,
+  updateUserStatus,
   reviewOrganization,
   reviewProperty,
   updateSettings,
@@ -15,6 +19,10 @@ router.get("/dashboard", dashboard);
 router.get("/settings", getSettings);
 router.patch("/settings", updateSettings);
 router.get("/organizations", listOrganizations);
+router.get("/users", listUsers);
+router.patch("/users/:id/status", updateUserStatus);
+router.get("/payments", listPayments);
+router.get("/audit-logs", listAuditLogs);
 router.patch("/organizations/:id/review", reviewOrganization);
 router.get("/properties/pending", listPendingProperties);
 router.patch("/properties/:id/review", reviewProperty);

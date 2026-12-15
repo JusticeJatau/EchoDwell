@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { BadgeCheck, BedDouble, MapPin } from "lucide-react";
+import SavePropertyButton from "./SavePropertyButton.jsx";
 export const money = (value) =>
   new Intl.NumberFormat("en-NG", {
     style: "currency",
@@ -15,7 +16,8 @@ export default function PropertyCard({ property }) {
     property.media?.find((item) => item.type === "image")?.url ||
     "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1000&q=80";
   return (
-    <Link className="property-card" to={`/properties/${property.slug}`}>
+    <article className="property-card">
+      <Link className="property-card-link" to={`/properties/${property.slug}`}>
       <div className="property-image">
         <img src={image} alt="" />
         <span className="property-badge">
@@ -47,6 +49,8 @@ export default function PropertyCard({ property }) {
           </span>
         </div>
       </div>
-    </Link>
+      </Link>
+      <SavePropertyButton propertyId={property._id} />
+    </article>
   );
 }

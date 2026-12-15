@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   BadgeCheck,
   CalendarDays,
@@ -10,104 +10,165 @@ import {
 import api from "../api/client.js";
 import Loading from "../components/Loading.jsx";
 import { money } from "../components/PropertyCard.jsx";
+import { useAuthStore } from "../store/authStore.js";
 
 export default function PropertyPage() {
   const { slug } = useParams();
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
   const [property, setProperty] = useState(null);
+  const [selectedUnitId, setSelectedUnitId] = useState("");
+  const [inspectionOpen, setInspectionOpen] = useState(false);
+  const [scheduledFor, setScheduledFor] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
   useEffect(() => {
-    api
-      .get(`/properties/${slug}`)
-      .then(({ data }) => setProperty(data.property))
+    setProperty(null);
+    setError("");
+    api.get(`/properties/${slug}`)
+      .then(({ data }) => {
+        setProperty(data.property);
+        const available = data.property.units?.find((item) => item.availableUnits > 0);
+        setSelectedUnitId(available?._id || data.property.units?.[0]?._id || "");
+      })
       .catch((err) => setError(err.message));
   }, [slug]);
-  if (error)
-    return (
-      <div className="page-section">
-        <div className="notice error">{error}</div>
-      </div>
-    );
+
+  const unit = useMemo(
+    () => property?.units?.find((item) => item._id === selectedUnitId) || property?.units?.[0],
+    [property, selectedUnitId],
+  );
+
+  const startConversation = async () => {
+    if (!user) return navigate("/login");
+    if (user.role !== "seeker") {
+      setError("Sign in with a house seeker account to contact this property.");
+      return;
+    }
+    if (!unit?._id) return setError("Choose an available unit first.");
+    setBusy("message");
+    setError("");
+    try {
+      const { data } = await api.post("/conversations", {
+        propertyId: property._id,
+        unitId: unit._id,
+      });
+      navigate(`/messages/${data.conversation._id}`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const requestInspection = async (event) => {
+    event.preventDefault();
+    if (!user) return navigate("/login");
+    if (user.role !== "seeker") {
+      setError("Sign in with a house seeker account to request an inspection.");
+      return;
+    }
+    setBusy("inspection");
+    setError("");
+    try {
+      await api.post("/inspections", {
+        propertyId: property._id,
+        unitId: unit._id,
+        scheduledFor: new Date(scheduledFor).toISOString(),
+        note: note.trim(),
+      });
+      setSuccess("Your inspection request has been sent.");
+      setInspectionOpen(false);
+      setScheduledFor("");
+      setNote("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  if (error && !property) {
+    return <div className="page-section"><div className="notice error">{error}</div></div>;
+  }
   if (!property) return <Loading />;
+
   const images = property.media?.filter((item) => item.type === "image") || [];
-  const unit =
-    property.units?.find((item) => item.availableUnits > 0) ||
-    property.units?.[0];
+  const gallery = images.length ? images : [{
+    url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85",
+  }];
+
   return (
     <section className="property-page">
       <div className="detail-gallery">
-        {(images.length
-          ? images
-          : [
-              {
-                url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85",
-              },
-            ]
-        )
-          .slice(0, 3)
-          .map((image, index) => (
-            <img
-              key={image.url}
-              className={index === 0 ? "primary" : ""}
-              src={image.url}
-              alt="Property view"
-            />
-          ))}
+        {gallery.slice(0, 3).map((image, index) => (
+          <img key={image.url} className={index === 0 ? "primary" : ""} src={image.url} alt={`${property.title} view ${index + 1}`} />
+        ))}
       </div>
       <div className="detail-layout">
         <article>
-          <span className="eyebrow">
-            <BadgeCheck size={16} /> Reviewed listing
-          </span>
+          <span className="eyebrow"><BadgeCheck size={16} /> Property listing</span>
           <h1>{property.title}</h1>
-          <p className="location">
-            <MapPin />
-            {property.location?.publicAddress ||
-              `${property.location?.area}, ${property.location?.city}`}
-          </p>
-          <div className="detail-price">
-            {money(unit?.rentAmount)} <small>/ {unit?.rentPeriod}</small>
-          </div>
+          <p className="location"><MapPin />{property.location?.publicAddress || `${property.location?.area}, ${property.location?.city}`}</p>
+          <div className="detail-price">{money(unit?.rentAmount)} <small>/ {unit?.rentPeriod}</small></div>
           <p className="description">{property.description}</p>
           <h2>Available units</h2>
           <div className="unit-list">
             {property.units.map((item) => (
-              <div className="unit" key={item._id}>
-                <div>
+              <button
+                type="button"
+                className={`unit unit-selectable ${selectedUnitId === item._id ? "selected" : ""}`}
+                key={item._id}
+                disabled={item.availableUnits < 1}
+                onClick={() => setSelectedUnitId(item._id)}
+              >
+                <span className="unit-details">
                   <strong>{item.name}</strong>
-                  <span>
-                    {item.bedrooms} bed · {item.bathrooms} bath ·{" "}
-                    {item.furnishing}
-                  </span>
-                </div>
-                <div>
+                  <span>{item.bedrooms} bed · {item.bathrooms} bath · {item.furnishing}</span>
+                </span>
+                <span className="unit-details unit-price">
                   <strong>{money(item.rentAmount)}</strong>
-                  <span>
-                    {item.availableUnits} of {item.totalUnits} available
-                  </span>
-                </div>
-              </div>
+                  <span>{item.availableUnits} of {item.totalUnits} available</span>
+                </span>
+              </button>
             ))}
           </div>
         </article>
         <aside className="contact-card">
           <ShieldCheck />
-          <h3>
-            {property.managementType === "owner"
-              ? "Owner-managed property"
-              : "Managed by an authorized professional"}
-          </h3>
-          <p>
-            Chat securely and inspect the property before making a rental
-            decision.
-          </p>
-          <button>
-            <MessageCircle />
-            Start conversation
+          <h3>{property.managementType === "owner" ? "Owner-managed property" : "Managed by an agent or agency"}</h3>
+          <p>Contact the property manager or request a time to inspect this property.</p>
+          {error && <div className="notice error">{error}</div>}
+          {success && <div className="notice success">{success}</div>}
+          <button onClick={startConversation} disabled={busy !== "" || !unit || unit.availableUnits < 1}>
+            <MessageCircle /> {busy === "message" ? "Starting conversation..." : "Message property manager"}
           </button>
-          <button className="secondary">
-            <CalendarDays />
-            Request free inspection
+          <button className="secondary" onClick={() => {
+            if (!unit || unit.availableUnits < 1) return setError("This unit is not currently available.");
+            if (!user) return navigate("/login");
+            setInspectionOpen(true);
+          }} disabled={busy !== "" || !unit || unit.availableUnits < 1}>
+            <CalendarDays /> Request an inspection
           </button>
+          {inspectionOpen && (
+            <form className="inspection-form" onSubmit={requestInspection}>
+              <label>
+                Preferred date and time
+                <input type="datetime-local" required min={new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 16)} value={scheduledFor} onChange={(event) => setScheduledFor(event.target.value)} />
+              </label>
+              <label>
+                Note (optional)
+                <textarea rows="3" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Add a note for the property manager" />
+              </label>
+              <div className="inspection-actions">
+                <button type="submit" disabled={busy === "inspection"}>{busy === "inspection" ? "Sending..." : "Send request"}</button>
+                <button type="button" className="secondary" onClick={() => setInspectionOpen(false)}>Cancel</button>
+              </div>
+            </form>
+          )}
         </aside>
       </div>
     </section>

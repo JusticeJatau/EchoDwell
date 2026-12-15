@@ -25,8 +25,7 @@ export const useAuthStore = create((set) => ({
   },
   register: async (details) => {
     const { data } = await api.post("/auth/register", details);
-    set({ user: data.user });
-    return data.user;
+    return data;
   },
   logout: async () => {
     await api.post("/auth/logout");

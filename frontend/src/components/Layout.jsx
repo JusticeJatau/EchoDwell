@@ -18,17 +18,28 @@ export default function Layout() {
           <NavLink to="/properties">Find a home</NavLink>
           <NavLink to="/how-it-works">How it works</NavLink>
           {user && (
-            <NavLink
-              to={
-                user.role === "platform_admin"
-                  ? "/admin"
-                  : user.role === "seeker"
-                    ? "/account"
-                    : "/dashboard"
-              }
-            >
-              Dashboard
-            </NavLink>
+            <>
+              <NavLink
+                to={
+                  user.role === "platform_admin"
+                    ? "/admin"
+                    : user.role === "seeker"
+                      ? "/account"
+                      : "/dashboard"
+                }
+              >
+                Dashboard
+              </NavLink>
+              {user.role !== "platform_admin" && (
+                <>
+                  <NavLink to="/messages">Messages</NavLink>
+                  {user.role === "seeker" && <NavLink to="/saved">Saved homes</NavLink>}
+                  <NavLink to="/inspections">Inspections</NavLink>
+                  {["owner", "agency_admin"].includes(user.role) && <NavLink to="/verification">Verification</NavLink>}
+                  {["owner", "agent", "agency_admin", "agency_agent"].includes(user.role) && <NavLink to="/agents">Agents</NavLink>}
+                </>
+              )}
+            </>
           )}
           {user ? (
             <button className="nav-button" onClick={logout}>
@@ -56,7 +67,7 @@ export default function Layout() {
       </main>
       <footer>
         <Logo />
-        <p>Trusted rental discovery and property management by Echo8V.</p>
+        <p>Rental listings and property management.</p>
         <span>© {new Date().getFullYear()} EchoDwell</span>
       </footer>
     </div>

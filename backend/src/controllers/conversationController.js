@@ -5,6 +5,8 @@ import { ApiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const startConversation = asyncHandler(async (req, res) => {
+  if (req.user.role !== "seeker")
+    throw new ApiError(403, "Only house seekers can start a property enquiry");
   const property = await Property.findOne({
     _id: req.body.propertyId,
     listingStatus: "published",
