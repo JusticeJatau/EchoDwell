@@ -12,11 +12,16 @@ const clearPropertyCache = async () => {
   ]);
 };
 
-const validateMediaKeys = (media, userId) => {
+const validateMediaKeys = (media, userId, existingMedia = []) => {
   if (!Array.isArray(media)) throw new ApiError(400, "Property images must be uploaded first");
   for (const item of media) {
-    if (item.type === "image" && (!item.key || !item.key.startsWith(`properties/${userId}/`))) {
-      throw new ApiError(400, "Upload property images through EchoDwell before saving");
+    if (item?.type !== "image") continue;
+    const ownedUpload = typeof item.key === "string" && item.key.startsWith(`properties/${userId}/`);
+    const unchangedLegacyImage = existingMedia.some((old) =>
+      !old.key && old.url && old.url === item.url && old.publicId && old.publicId === item.publicId
+    );
+    if (!ownedUpload && !unchangedLegacyImage) {
+      throw new ApiError(400, "Upload property images through EchoDwell before adding them");
     }
   }
 };
@@ -212,7 +217,7 @@ export const updateProperty = asyncHandler(async (req, res) => {
     "units",
   ];
   const updates = {};
-  if (Object.hasOwn(req.body, "media")) validateMediaKeys(req.body.media, property.owner.toString());
+  if (Object.hasOwn(req.body, "media")) validateMediaKeys(req.body.media, property.owner.toString(), property.media);
   for (const field of allowedFields) {
     if (Object.hasOwn(req.body, field)) updates[field] = req.body[field];
   }
