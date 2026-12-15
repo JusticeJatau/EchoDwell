@@ -69,8 +69,8 @@ export default function PropertiesPage() {
     <section className="listing-page">
       <div className="listing-head">
         <div>
-          <span className="eyebrow">Verified rentals</span>
-          <h1>Find homes around you</h1>
+          <span className="eyebrow">Available rentals</span>
+          <h1>Find rental properties</h1>
           <p>
             Search by location or allow EchoDwell to sort the closest available
             properties.
@@ -81,7 +81,7 @@ export default function PropertiesPage() {
           onClick={useLocation}
         >
           <LocateFixed size={18} />
-          {location ? "Showing nearest homes" : "Use my location"}
+          {location ? "Showing nearby properties" : "Use my location"}
         </button>
       </div>
       <form className="filters" onSubmit={submit}>
@@ -128,7 +128,7 @@ export default function PropertiesPage() {
         </div>
       ) : (
         <div className="empty">
-          <h2>No available property found</h2>
+          <h2>No properties found</h2>
           <p>Try a wider location or remove some filters.</p>
         </div>
       )}
