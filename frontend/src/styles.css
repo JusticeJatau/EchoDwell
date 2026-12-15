@@ -1833,3 +1833,15 @@ footer {
   .verification-panel form { align-items: stretch; flex-direction: column; }
   .verification-panel form > button { justify-content: center; }
 }
+
+.archive-property-button {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #a12c24;
+  border-radius: 8px;
+  background: white;
+  color: #a12c24;
+  font-size: .78rem;
+  font-weight: 750;
+}
+.archive-property-button:disabled { opacity: .55; cursor: wait; }
