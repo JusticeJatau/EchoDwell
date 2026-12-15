@@ -88,6 +88,14 @@ export default function App() {
           }
         />
         <Route
+          path="/dashboard/properties/:id/edit"
+          element={
+            <Protected roles={["owner", "agency_admin", "agent", "agency_agent"]}>
+              <EditPropertyPage />
+            </Protected>
+          }
+        />
+        <Route
           path="/dashboard/properties/new"
           element={
             <Protected roles={["owner", "agency_admin"]}>
