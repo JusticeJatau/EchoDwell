@@ -110,7 +110,7 @@ export default function AddPropertyPage() {
     setError("");
     try {
       if (!form.units.length) throw new Error("Add at least one rentable unit.");
-      const finalImageUrl = uploadedImage?.url || imageUrl.trim();
+      const finalImageUrl = uploadedImage?.url;
       if (!finalImageUrl) throw new Error("Add a property image before saving.");
       await api.post("/properties", {
         ...form,
