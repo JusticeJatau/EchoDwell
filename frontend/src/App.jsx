@@ -15,6 +15,7 @@ import MessagesPage from "./pages/MessagesPage.jsx";
 import InspectionsPage from "./pages/InspectionsPage.jsx";
 import AgentsPage from "./pages/AgentsPage.jsx";
 import VerificationPage from "./pages/VerificationPage.jsx";
+import EditPropertyPage from "./pages/EditPropertyPage.jsx";
 import { useAuthStore } from "./store/authStore.js";
 function Protected({ roles, children }) {
   const { user, loading } = useAuthStore();
