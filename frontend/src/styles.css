@@ -1316,3 +1316,119 @@ footer {
   .managed-property > img,
   .managed-property-placeholder { width: 82px; height: 76px; }
 }
+
+
+/* Platform administration */
+.admin-sidebar nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #bcd0c7;
+  text-align: left;
+  font-weight: 650;
+}
+.admin-sidebar nav button.active {
+  background: #194332;
+  color: white;
+}
+.admin-sidebar > button.admin-logout {
+  width: 100%;
+  margin-top: auto;
+  background: transparent;
+  color: #bcd0c7;
+}
+.admin-record-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.admin-record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.admin-record-main {
+  min-width: 0;
+}
+.admin-record-main h3 {
+  margin: 0 0 7px;
+}
+.admin-record-main p {
+  margin: 5px 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.admin-record-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.admin-record-actions button,
+.settings-panel > button {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: var(--green);
+  color: white;
+  font-weight: 700;
+}
+.admin-record-actions button.danger {
+  background: #a12c24;
+}
+.admin-record-actions button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+.document-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.document-links a {
+  color: var(--green);
+  text-decoration: underline;
+  font-weight: 700;
+  font-size: .88rem;
+}
+.admin-search {
+  width: 100%;
+  max-width: 480px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+}
+.admin-record small {
+  color: var(--muted);
+  text-align: right;
+}
+@media (max-width: 800px) {
+  .admin-shell { padding-left: 0; }
+  .admin-sidebar {
+    position: static;
+    width: 100%;
+    padding: 16px;
+  }
+  .admin-sidebar .logo { margin-bottom: 14px; }
+  .admin-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .admin-sidebar nav button { width: auto; }
+  .admin-sidebar > button.admin-logout { margin-top: 12px; }
+  .admin-record { align-items: flex-start; flex-direction: column; }
+  .admin-record-actions { width: 100%; }
+  .admin-record-actions button { flex: 1; }
+}
