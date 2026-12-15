@@ -3,6 +3,7 @@ import {
   createProperty,
   archiveProperty,
   getProperty,
+  getManageProperty,
   listProperties,
   myProperties,
   submitProperty,
@@ -23,6 +24,7 @@ router.get(
   ),
   myProperties,
 );
+router.get("/:id/manage", protect, getManageProperty);
 router.get("/:slug", getProperty);
 router.post("/", protect, allowRoles("owner", "agency_admin"), createProperty);
 router.patch(
