@@ -15,6 +15,7 @@ import agentRoutes from "./routes/agentRoutes.js";
 import conversationRoutes from "./routes/conversationRoutes.js";
 import inspectionRoutes from "./routes/inspectionRoutes.js";
 import mediaRoutes from "./routes/mediaRoutes.js";
+import savedPropertyRoutes from "./routes/savedPropertyRoutes.js";
 import { webhook } from "./controllers/billingController.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 
@@ -72,6 +73,7 @@ app.use("/api/agents", agentRoutes);
 app.use("/api/conversations", conversationRoutes);
 app.use("/api/inspections", inspectionRoutes);
 app.use("/api/media", mediaRoutes);
+app.use("/api/saved-properties", savedPropertyRoutes);
 
 if (fs.existsSync(frontendDist)) {
   app.use(express.static(frontendDist));
