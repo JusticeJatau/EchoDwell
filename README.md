@@ -8,7 +8,10 @@ EchoDwell is a MERN rental marketplace and property-management platform under Ec
 - Node.js and Express
 - MongoDB with Mongoose and geospatial search
 - Paystack for activation and renewal payments
-- Backblaze B2 private object storage for property images, with short-lived signed read URLs\n- Cloudinary for verification documents\n- Delivrie for email verification and password recovery\n- Upstash Redis for short-lived public listing and signed URL caching
+- Backblaze B2 private object storage for property images, with short-lived signed read URLs
+- Cloudinary for verification documents
+- Delivrie for email verification and password recovery
+- Upstash Redis for short-lived public listing and signed URL caching
 - Socket.IO for live conversation updates
 
 ## Local setup
@@ -33,4 +36,16 @@ Activation includes the first month. After expiry, organizations receive a 14-da
 - `npm run build` — create the frontend production build
 - `npm test` — run backend tests
 - `npm run seed:admin` — create or update the platform admin from environment values
-\n## External services\n\nSet these values in the backend environment (never in frontend variables):\n\n- `DELIVRIE_API_KEY` and `DELIVRIE_FROM_EMAIL`: use a Delivrie sending key and a sender address on a verified domain.\n- `B2_ENDPOINT`, `B2_REGION`, `B2_KEY_ID`, `B2_APPLICATION_KEY`, and `B2_BUCKET_NAME`: use an S3-compatible Backblaze B2 bucket. Keep the bucket private.\n- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: Upstash REST credentials. Redis is optional at runtime; the API continues without cache when these are absent.\n- `CLOUDINARY_*`: retained for account verification documents only.\n\nProperty images are uploaded by the backend to B2. The database stores object keys, not permanent public links. Property API responses generate signed read URLs that expire after 15 minutes. Public listing responses are cached briefly in Redis and invalidated after listing changes.\n\nNew accounts must verify their email before signing in. Password reset links expire after 30 minutes and can only be used once. Resetting a password revokes existing sessions.\n
+
+## External services
+
+Set these values in the backend environment (never in frontend variables):
+
+- `DELIVRIE_API_KEY` and `DELIVRIE_FROM_EMAIL`: use a Delivrie sending key and a sender address on a verified domain.
+- `B2_ENDPOINT`, `B2_REGION`, `B2_KEY_ID`, `B2_APPLICATION_KEY`, and `B2_BUCKET_NAME`: use an S3-compatible Backblaze B2 bucket. Keep the bucket private.
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: Upstash REST credentials. Redis is optional at runtime; the API continues without cache when these are absent.
+- `CLOUDINARY_*`: retained for account verification documents only.
+
+Property images are uploaded by the backend to B2. The database stores object keys, not permanent public links. Property API responses generate signed read URLs that expire after 15 minutes. Public listing responses are cached briefly in Redis and invalidated after listing changes.
+
+New accounts must verify their email before signing in. Password reset links expire after 30 minutes and can only be used once. Resetting a password revokes existing sessions.
