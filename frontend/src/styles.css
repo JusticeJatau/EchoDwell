@@ -1737,3 +1737,15 @@ footer {
   .agent-authorization-actions { width: 100%; }
   .agent-authorization-actions button { flex: 1; }
 }
+
+.submit-review-button {
+  margin-top: 5px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--green);
+  color: white;
+  font-size: .78rem;
+  font-weight: 750;
+}
+.submit-review-button:disabled { opacity: .55; cursor: wait; }
