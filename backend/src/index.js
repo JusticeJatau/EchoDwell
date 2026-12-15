@@ -39,6 +39,7 @@ io.use(async (socket, next) => {
     if (!user || user.status === "suspended" || (decoded.tokenVersion || 0) !== (user.tokenVersion || 0))
       return next(new Error("Your session is unavailable"));
     socket.data.userId = user._id.toString();
+    socket.data.tokenVersion = user.tokenVersion || 0;
     next();
   } catch {
     next(new Error("Authentication required"));
@@ -48,6 +49,8 @@ io.use(async (socket, next) => {
 io.on("connection", (socket) => {
   socket.on("conversation:join", async (id) => {
     if (!mongoose.isValidObjectId(id)) return;
+    const currentUser = await User.exists({ _id: socket.data.userId, tokenVersion: socket.data.tokenVersion, status: { $ne: "suspended" } });
+    if (!currentUser) return socket.disconnect(true);
     const participant = await Conversation.exists({
       _id: id,
       participants: socket.data.userId,
