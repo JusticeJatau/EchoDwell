@@ -84,6 +84,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
   const user = await User.findById(token.user);
   if (!user) throw new ApiError(400, "This reset link is invalid or expired");
   user.password = password;
+  user.tokenVersion = (user.tokenVersion || 0) + 1;
   await user.save();
   await AuthToken.deleteMany({ user: user._id, purpose: "password_reset" });
   res.json({ message: "Password updated. You can now sign in." });
