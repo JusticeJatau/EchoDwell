@@ -1,0 +1,49 @@
+import { useEffect, useState } from "react";
+import { Heart } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../store/authStore.js";
+import api from "../api/client.js";
+
+export default function SavePropertyButton({ propertyId }) {
+  const user = useAuthStore((state) => state.user);
+  const navigate = useNavigate();
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setSaved(Boolean(user?.savedProperties?.some((id) => String(id) === String(propertyId))));
+  }, [user, propertyId]);
+
+  if (user?.role !== "seeker") return null;
+
+  const toggle = async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!user) return navigate("/login");
+    setBusy(true);
+    try {
+      if (saved) {
+        await api.delete(`/saved-properties/${propertyId}`);
+        setSaved(false);
+      } else {
+        await api.post(`/saved-properties/${propertyId}`);
+        setSaved(true);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      className={`save-property-button ${saved ? "saved" : ""}`}
+      onClick={toggle}
+      disabled={busy}
+      aria-label={saved ? "Remove saved property" : "Save property"}
+      title={saved ? "Remove from saved homes" : "Save this property"}
+    >
+      <Heart fill={saved ? "currentColor" : "none"} />
+    </button>
+  );
+}
