@@ -8,7 +8,7 @@ export default function VerifyEmailPage() {
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
-  useEffect(() => {
+  const resend = async (event) => {\n    event.preventDefault();\n    setSending(true);\n    setMessage("");\n    try {\n      const { data } = await api.post("/auth/verification/resend", { email });\n      setMessage(data.message);\n    } catch (error) { setMessage(error.message); }\n    finally { setSending(false); }\n  };\n  useEffect(() => {
     const token = params.get("token");
     if (!token) return;
     api.post("/auth/verify-email", { token })
