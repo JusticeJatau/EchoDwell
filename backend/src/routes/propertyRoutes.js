@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   createProperty,
+  archiveProperty,
   getProperty,
   listProperties,
   myProperties,
@@ -24,6 +25,12 @@ router.get(
 );
 router.get("/:slug", getProperty);
 router.post("/", protect, allowRoles("owner", "agency_admin"), createProperty);
+router.patch(
+  "/:id/archive",
+  protect,
+  allowRoles("owner", "agent", "agency_admin", "agency_agent", "platform_admin"),
+  archiveProperty,
+);
 router.patch(
   "/:id",
   protect,
