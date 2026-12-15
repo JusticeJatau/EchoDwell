@@ -33,6 +33,7 @@ export default function Layout() {
               {user.role !== "platform_admin" && (
                 <>
                   <NavLink to="/messages">Messages</NavLink>
+                  {user.role === "seeker" && <NavLink to="/saved">Saved homes</NavLink>}
                   <NavLink to="/inspections">Inspections</NavLink>
                   {["owner", "agency_admin"].includes(user.role) && <NavLink to="/verification">Verification</NavLink>}
                   {["owner", "agent", "agency_admin", "agency_agent"].includes(user.role) && <NavLink to="/agents">Agents</NavLink>}
