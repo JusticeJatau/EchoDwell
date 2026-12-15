@@ -22,6 +22,7 @@ export default function DashboardPage() {
   const [inspections, setInspections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [submittingId, setSubmittingId] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -67,6 +68,21 @@ export default function DashboardPage() {
   const upcomingInspections = inspections.filter((item) =>
     ["pending", "counter_proposed", "confirmed"].includes(item.status),
   ).length;
+
+  const submitForReview = async (property) => {
+    setSubmittingId(property._id);
+    setError("");
+    try {
+      const { data } = await api.post(`/properties/${property._id}/submit`);
+      setProperties((current) => current.map((item) =>
+        item._id === property._id ? data.property : item,
+      ));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmittingId("");
+    }
+  };
 
   return (
     <section className="dashboard-page">
@@ -151,6 +167,15 @@ export default function DashboardPage() {
                           <span className={`status status-${property.listingStatus}`}>{property.listingStatus?.replaceAll("_", " ")}</span>
                           <strong>{money(property.units?.[0]?.rentAmount)}</strong>
                           <small>Starting rent</small>
+                          {["draft", "rejected"].includes(property.listingStatus) && (
+                            <button
+                              className="submit-review-button"
+                              disabled={submittingId === property._id}
+                              onClick={() => submitForReview(property)}
+                            >
+                              {submittingId === property._id ? "Submitting..." : "Submit for review"}
+                            </button>
+                          )}
                         </div>
                       </article>
                     );
