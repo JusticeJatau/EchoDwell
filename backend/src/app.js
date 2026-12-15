@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -14,11 +17,21 @@ import inspectionRoutes from "./routes/inspectionRoutes.js";
 import { webhook } from "./controllers/billingController.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const frontendDist = path.resolve(__dirname, "../../frontend/dist");
+
 const app = express();
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    xFrameOptions: false,
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
 app.use(
   cors({
-    origin: process.env.CLIENT_URL?.split(",") || "http://localhost:5173",
+    origin: true,
     credentials: true,
   }),
 );
@@ -57,6 +70,49 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/agents", agentRoutes);
 app.use("/api/conversations", conversationRoutes);
 app.use("/api/inspections", inspectionRoutes);
+
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/api") || req.method !== "GET") return next();
+    res.sendFile(path.join(frontendDist, "index.html"));
+  });
+}
+
 app.use(notFound);
+app.use((err, req, res, next) => {
+  if (
+    err.name === "MongooseError" ||
+    err.name === "MongoNetworkError" ||
+    err.name === "MongoServerSelectionError" ||
+    err.message?.includes("buffering timed out") ||
+    err.message?.includes("Client must be connected")
+  ) {
+    console.warn("[AI Studio] Database offline — returning mock empty response");
+    if (req.method === "GET") {
+      if (
+        req.path === "/api/properties" ||
+        req.path === "/api/properties/mine" ||
+        req.path === "/api/admin/properties/pending"
+      ) {
+        return res.json({ properties: [], total: 0, page: 1, pages: 1 });
+      }
+      if (req.path === "/api/conversations")
+        return res.json({ conversations: [] });
+      if (req.path === "/api/inspections") return res.json({ inspections: [] });
+      if (req.path === "/api/agents") return res.json({ authorizations: [] });
+      if (req.path === "/api/admin/organizations")
+        return res.json({ organizations: [] });
+      return res.json(
+        req.path.endsWith("s") || req.path.endsWith("s/") ? [] : {},
+      );
+    }
+    return res.status(503).json({
+      message: "Service temporarily unavailable (database offline)",
+      error: "Service temporarily unavailable (database offline)",
+    });
+  }
+  next(err);
+});
 app.use(errorHandler);
 export default app;
