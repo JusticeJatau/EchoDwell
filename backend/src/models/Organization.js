@@ -25,6 +25,7 @@ const organizationSchema = new mongoose.Schema(
     documents: [
       {
         name: String,
+        key: String,
         url: String,
         publicId: String,
         status: { type: String, default: "pending" },

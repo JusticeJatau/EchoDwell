@@ -8,7 +8,10 @@ async function signMedia(value) {
   if (typeof value.toObject === "function") value = value.toObject();
   if (Object.getPrototypeOf(value) !== Object.prototype) return value;
   const result = { ...value };
-  if (typeof result.key === "string" && result.key.startsWith("properties/")) {
+  if (
+    typeof result.key === "string" &&
+    (result.key.startsWith("properties/") || result.key.startsWith("verification/"))
+  ) {
     const cacheKey = `b2:signed:${result.key}`;
     let url = await cacheGet(cacheKey);
     if (!url) {

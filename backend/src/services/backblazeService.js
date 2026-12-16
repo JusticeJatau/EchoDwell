@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-const configured = () => Boolean(
+export const isBackblazeConfigured = () => Boolean(
   process.env.B2_ENDPOINT && process.env.B2_REGION &&
   process.env.B2_KEY_ID && process.env.B2_APPLICATION_KEY &&
   process.env.B2_BUCKET_NAME
@@ -29,11 +29,16 @@ function signingTime() {
   return { amzDate, date: amzDate.slice(0, 8) };
 }
 
-export async function uploadPrivateImage(buffer, contentType, ownerId) {
-  if (!configured()) throw new Error("Backblaze B2 storage is not configured");
-  const extension = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
-  const key = `properties/${ownerId}/${crypto.randomUUID()}.${extension}`;
-  const { endpoint, path, host, url } = objectUrl(key);
+const extensionForType = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+async function uploadPrivateObject(buffer, contentType, key) {
+  if (!isBackblazeConfigured()) throw new Error("Backblaze B2 storage is not configured");
+  const { path, host, url } = objectUrl(key);
   const { amzDate, date } = signingTime();
   const payloadHash = sha256(buffer);
   const scope = `${date}/${process.env.B2_REGION}/s3/aws4_request`;
@@ -57,9 +62,22 @@ export async function uploadPrivateImage(buffer, contentType, ownerId) {
   return { key };
 }
 
+export async function uploadPrivateImage(buffer, contentType, ownerId) {
+  const extension = extensionForType[contentType] || "jpg";
+  const key = `properties/${ownerId}/${crypto.randomUUID()}.${extension}`;
+  return uploadPrivateObject(buffer, contentType, key);
+}
+
+export async function uploadPrivateVerificationDocument(buffer, contentType, organizationId) {
+  const extension = extensionForType[contentType] || "pdf";
+  const key = `verification/${organizationId}/${crypto.randomUUID()}.${extension}`;
+  return uploadPrivateObject(buffer, contentType, key);
+}
+
 export async function createPrivateReadUrl(key, expiresIn = 900) {
-  if (!configured()) throw new Error("Backblaze B2 storage is not configured");
-  if (!key || !key.startsWith("properties/")) throw new Error("Invalid property image key");
+  if (!isBackblazeConfigured()) throw new Error("Backblaze B2 storage is not configured");
+  if (!key || (!key.startsWith("properties/") && !key.startsWith("verification/")))
+    throw new Error("Invalid media object key");
   const { path, host, url } = objectUrl(key);
   const { amzDate, date } = signingTime();
   const scope = `${date}/${process.env.B2_REGION}/s3/aws4_request`;

@@ -69,7 +69,7 @@ app.get("/api/health", (_req, res) =>
 );
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", signedMedia, propertyRoutes);
-app.use("/api/billing", billingRoutes);
+app.use("/api/billing", signedMedia, billingRoutes);
 app.use("/api/admin", signedMedia, adminRoutes);
 app.use("/api/agents", agentRoutes);
 app.use("/api/conversations", conversationRoutes);
@@ -86,5 +86,39 @@ if (fs.existsSync(frontendDist)) {
 }
 
 app.use(notFound);
+app.use((err, req, res, next) => {
+  if (
+    err.name === "MongooseError" ||
+    err.name === "MongoNetworkError" ||
+    err.name === "MongoServerSelectionError" ||
+    err.message?.includes("buffering timed out") ||
+    err.message?.includes("Client must be connected")
+  ) {
+    console.warn("[AI Studio] Database offline — returning mock empty response");
+    if (req.method === "GET") {
+      if (
+        req.path === "/api/properties" ||
+        req.path === "/api/properties/mine" ||
+        req.path === "/api/admin/properties/pending"
+      ) {
+        return res.json({ properties: [], total: 0, page: 1, pages: 1 });
+      }
+      if (req.path === "/api/conversations")
+        return res.json({ conversations: [] });
+      if (req.path === "/api/inspections") return res.json({ inspections: [] });
+      if (req.path === "/api/agents") return res.json({ authorizations: [] });
+      if (req.path === "/api/admin/organizations")
+        return res.json({ organizations: [] });
+      return res.json(
+        req.path.endsWith("s") || req.path.endsWith("s/") ? [] : {},
+      );
+    }
+    return res.status(503).json({
+      message: "Service temporarily unavailable (database offline)",
+      error: "Service temporarily unavailable (database offline)",
+    });
+  }
+  next(err);
+});
 app.use(errorHandler);
 export default app;
