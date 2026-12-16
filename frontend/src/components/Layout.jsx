@@ -11,12 +11,12 @@ export default function Layout() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <Link to="/">
+        <Link to="/" className="brand-link" onClick={() => setOpen(false)}>
           <Logo />
         </Link>
-        <nav className={open ? "nav open" : "nav"}>
-          <NavLink to="/properties">Find a home</NavLink>
-          <NavLink to="/how-it-works">How it works</NavLink>
+        <nav className={open ? "nav open" : "nav"} aria-label="Main navigation">
+          <NavLink to="/properties" onClick={() => setOpen(false)}>Find a home</NavLink>
+          <NavLink to="/how-it-works" onClick={() => setOpen(false)}>How it works</NavLink>
           {user && (
             <>
               <NavLink
@@ -27,28 +27,41 @@ export default function Layout() {
                       ? "/account"
                       : "/dashboard"
                 }
+                onClick={() => setOpen(false)}
               >
                 Dashboard
               </NavLink>
               {user.role !== "platform_admin" && (
                 <>
-                  <NavLink to="/messages">Messages</NavLink>
-                  {user.role === "seeker" && <NavLink to="/saved">Saved homes</NavLink>}
-                  <NavLink to="/inspections">Inspections</NavLink>
-                  {["owner", "agency_admin"].includes(user.role) && <NavLink to="/verification">Verification</NavLink>}
-                  {["owner", "agent", "agency_admin", "agency_agent"].includes(user.role) && <NavLink to="/agents">Agents</NavLink>}
+                  <NavLink to="/messages" onClick={() => setOpen(false)}>Messages</NavLink>
+                  {user.role === "seeker" && (
+                    <NavLink to="/saved" onClick={() => setOpen(false)}>Saved homes</NavLink>
+                  )}
+                  <NavLink to="/inspections" onClick={() => setOpen(false)}>Inspections</NavLink>
+                  {["owner", "agency_admin"].includes(user.role) && (
+                    <NavLink to="/verification" onClick={() => setOpen(false)}>Verification</NavLink>
+                  )}
+                  {["owner", "agent", "agency_admin", "agency_agent"].includes(user.role) && (
+                    <NavLink to="/agents" onClick={() => setOpen(false)}>Agents</NavLink>
+                  )}
                 </>
               )}
             </>
           )}
           {user ? (
-            <button className="nav-button" onClick={logout}>
+            <button
+              className="nav-button"
+              onClick={() => {
+                setOpen(false);
+                logout();
+              }}
+            >
               Sign out
             </button>
           ) : (
             <>
-              <NavLink to="/login">Sign in</NavLink>
-              <Link className="button small" to="/register">
+              <NavLink to="/login" onClick={() => setOpen(false)}>Sign in</NavLink>
+              <Link className="button small" to="/register" onClick={() => setOpen(false)}>
                 List a property
               </Link>
             </>
@@ -57,6 +70,7 @@ export default function Layout() {
         <button
           className="menu-button"
           aria-label="Toggle menu"
+          aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
           {open ? <X /> : <Menu />}

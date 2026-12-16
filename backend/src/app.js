@@ -20,6 +20,7 @@ import { signedMedia } from "./middleware/signedMedia.js";
 import { redisCache } from "./middleware/redisCache.js";
 import { webhook } from "./controllers/billingController.js";
 import { errorHandler, notFound } from "./middleware/error.js";
+import { filterSeedProperties, seedProperties } from "./data/seedData.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendDist = path.resolve(__dirname, "../../frontend/dist");
@@ -96,8 +97,16 @@ app.use((err, req, res, next) => {
   ) {
     console.warn("[AI Studio] Database offline — returning mock empty response");
     if (req.method === "GET") {
+      if (req.path === "/api/properties") {
+        return res.json(filterSeedProperties(req.query));
+      }
+      if (req.path.startsWith("/api/properties/") && req.path !== "/api/properties/mine") {
+        const slug = req.path.replace("/api/properties/", "").replace(/\/$/, "");
+        const match = seedProperties.find((item) => item.slug === slug);
+        if (match) return res.json({ property: match });
+        return res.status(404).json({ message: "Property not found" });
+      }
       if (
-        req.path === "/api/properties" ||
         req.path === "/api/properties/mine" ||
         req.path === "/api/admin/properties/pending"
       ) {

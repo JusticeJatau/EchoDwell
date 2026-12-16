@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
-  BadgeCheck,
   Building2,
   CalendarCheck,
   Eye,
@@ -12,6 +11,30 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
+
+const HERO_IMAGE = "/assets/images/hero_modern_residence_1797413434024.jpg";
+const OWNER_IMAGE = "/assets/images/owner_property_walkthrough_1797413434054.jpg";
+
+function SafePhoto({ src, alt, className }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div className={`photo-fallback ${className || ""}`} role="img" aria-label={alt}>
+        <Building2 size={32} />
+        <span>{alt}</span>
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 export default function HomePage({ compact = false }) {
   const [search, setSearch] = useState("");
@@ -25,23 +48,20 @@ export default function HomePage({ compact = false }) {
   if (compact) {
     return (
       <section className="page-section narrow">
-        <span className="eyebrow">How it works</span>
-        <h1>Find a home and arrange a viewing.</h1>
+        <span className="eyebrow">How EchoDwell works</span>
+        <h1>A clear path from search to viewing.</h1>
         <div className="steps">
           <article>
-            <b>01</b>
-            <h3>Search listings</h3>
-            <p>Browse homes by location, property type and rent.</p>
+            <b>01. Search listings</b>
+            <p>Browse verified homes by city, neighbourhood, property type, and total annual rent.</p>
           </article>
           <article>
-            <b>02</b>
-            <h3>Contact the manager</h3>
-            <p>Ask questions about a property before you visit.</p>
+            <b>02. Review every charge</b>
+            <p>Inspect rent alongside agency, legal, caution, and service fees before you message.</p>
           </article>
           <article>
-            <b>03</b>
-            <h3>Arrange an inspection</h3>
-            <p>Agree on a suitable time to see the property in person.</p>
+            <b>03. Arrange an inspection</b>
+            <p>Message the verified owner or authorized agent and book a free in-person viewing.</p>
           </article>
         </div>
       </section>
@@ -52,41 +72,37 @@ export default function HomePage({ compact = false }) {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow">
-            <BadgeCheck size={16} /> Rental listings
-          </span>
-          <h1>Find a home that fits your needs.</h1>
+          <span className="eyebrow">Verified rental discovery</span>
+          <h1>Find a home that fits—and know who listed it.</h1>
           <p>
-            Browse rental properties, compare prices and contact the person
-            managing each listing.
+            Search available homes by location, compare transparent rent and fee
+            breakdowns, and schedule free inspections directly with verified owners
+            and authorized agencies.
           </p>
           <form className="hero-search" onSubmit={submit}>
-            <Search />
+            <Search size={19} />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Enter an area, city or landmark"
+              placeholder="Search Damaturu, Abuja, Lagos, or area…"
               aria-label="Search rental properties"
             />
-            <button>Search properties</button>
+            <button type="submit">Search homes</button>
           </form>
           <div className="hero-links">
             <Link to="/properties">
-              Browse properties <ArrowRight size={17} />
+              Browse available homes <ArrowRight size={16} />
             </Link>
             <Link to="/register">List a property</Link>
           </div>
         </div>
         <div className="hero-visual">
-          <img
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85"
-            alt="Modern residential home"
-          />
+          <SafePhoto src={HERO_IMAGE} alt="Contemporary sunlit residential courtyard" />
           <div className="floating-card">
-            <ShieldCheck />
+            <ShieldCheck size={20} />
             <div>
-              <strong>Know who manages the listing</strong>
-              <span>Check the listing details before arranging a visit.</span>
+              <strong>Accountable property management</strong>
+              <span>Every published home shows its verified owner or agency and complete fee schedule.</span>
             </div>
           </div>
         </div>
@@ -94,87 +110,86 @@ export default function HomePage({ compact = false }) {
 
       <section className="trust-strip">
         <div>
-          <Building2 />
-          <strong>Rental property listings</strong>
+          <Building2 size={18} />
+          <span>Verified compounds, flats, and terrace homes</span>
         </div>
         <div>
-          <MapPin />
-          <strong>Search by location</strong>
+          <MapPin size={18} />
+          <span>Distance-aware discovery across Nigerian cities</span>
         </div>
         <div>
-          <ShieldCheck />
-          <strong>Owner and agent details</strong>
+          <ShieldCheck size={18} />
+          <span>Direct messaging &amp; free inspection scheduling</span>
         </div>
       </section>
 
       <section className="home-section">
         <div className="section-heading">
-          <span className="eyebrow">For people looking for a home</span>
-          <h2>Compare properties before you arrange a visit.</h2>
+          <span className="eyebrow">For house seekers</span>
+          <h2>Compare full costs before booking a visit.</h2>
           <p>
-            Check the location, rent, available units and other charges shown
-            on each listing.
+            No hidden surprises after you arrive. Review unit availability, utilities,
+            and itemized charges up front.
           </p>
         </div>
         <div className="feature-grid">
           <article>
-            <div className="feature-icon"><MapPin /></div>
-            <h3>Search by area</h3>
-            <p>Find properties in a city, neighbourhood or nearby location.</p>
+            <span className="editorial-index">01</span>
+            <h3>Nearby discovery</h3>
+            <p>Search by neighbourhood or sort available properties closest to your live coordinates.</p>
           </article>
           <article>
-            <div className="feature-icon"><Eye /></div>
-            <h3>Check the costs</h3>
-            <p>Review the rent and listed charges before contacting the manager.</p>
+            <span className="editorial-index">02</span>
+            <h3>Itemized charges</h3>
+            <p>See rent, agency, legal, caution, and service fees before starting any conversation.</p>
           </article>
           <article>
-            <div className="feature-icon"><CalendarCheck /></div>
-            <h3>Arrange a visit</h3>
-            <p>Contact the property manager to discuss an inspection.</p>
+            <span className="editorial-index">03</span>
+            <h3>Free inspections</h3>
+            <p>Propose a viewing window, confirm with the manager, and track every visit from your account.</p>
           </article>
         </div>
       </section>
 
       <section className="owner-section">
         <div className="owner-image">
-          <img
-            src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=85"
-            alt="Property owner reviewing a home"
-          />
+          <SafePhoto src={OWNER_IMAGE} alt="Modern residential duplex exterior with paved walkway" />
         </div>
         <div className="owner-copy">
-          <span className="eyebrow">For property owners and agencies</span>
-          <h2>Manage your rental listings in one place.</h2>
+          <span className="eyebrow">For owners and agencies</span>
+          <h2>One workspace for every compound, unit, and enquiry.</h2>
           <p>
-            Add properties, record their units and keep availability up to
-            date. Agencies can also work with authorised agents.
+            Record compounds with multiple unit types, authorize trusted agents per
+            property, and keep real availability accurate without repeating listing details.
           </p>
           <ul>
-            <li><BadgeCheck /> Submit your account for verification</li>
-            <li><Building2 /> Manage properties and their units</li>
-            <li><KeyRound /> Choose an account plan</li>
+            <li><ShieldCheck size={18} /> Verified owner and agency onboarding</li>
+            <li><Building2 size={18} /> Multi-unit compound inventory tracking</li>
+            <li><KeyRound size={18} /> Clear activation and monthly renewal plans</li>
           </ul>
           <Link className="button" to="/register">
-            Create an account <ArrowRight size={17} />
+            Start listing properties <ArrowRight size={16} />
           </Link>
         </div>
       </section>
 
       <section className="process-section">
         <div className="section-heading">
-          <span className="eyebrow">Before you rent</span>
-          <h2>Visit the property before making payment.</h2>
+          <span className="eyebrow">Rental safeguards</span>
+          <h2>Inspect the property before making payment.</h2>
         </div>
         <div className="process-track">
           {[
-            ["01", Search, "Find a property"],
-            ["02", ShieldCheck, "Review the listing"],
-            ["03", CalendarCheck, "Arrange an inspection"],
-            ["04", Home, "Make your decision"],
+            ["01.", Search, "Find a suitable home"],
+            ["02.", Eye, "Review itemized fees"],
+            ["03.", CalendarCheck, "Arrange a free inspection"],
+            ["04.", Home, "Decide after viewing"],
           ].map(([number, Icon, label]) => (
             <article key={number}>
-              <span>{number}</span>
-              <Icon />
+              <div className="process-top">
+                <span>{number}</span>
+                <Icon size={18} />
+              </div>
               <strong>{label}</strong>
             </article>
           ))}
@@ -183,10 +198,10 @@ export default function HomePage({ compact = false }) {
 
       <section className="home-cta">
         <div>
-          <span className="eyebrow">EchoDwell</span>
-          <h2>Start your property search.</h2>
+          <span className="eyebrow">Ready to begin</span>
+          <h2>Search confidently. List responsibly.</h2>
         </div>
-        <div>
+        <div className="home-cta-actions">
           <Link className="button light" to="/properties">Find a property</Link>
           <Link className="button outline" to="/register">List a property</Link>
         </div>
